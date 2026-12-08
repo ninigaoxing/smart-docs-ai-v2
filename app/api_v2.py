@@ -6,6 +6,9 @@
 Qdrant 或嵌入不可用时自动退化为 BM25-only，保证接口仍能返回结果。
 """
 
+import os
+from pathlib import Path
+
 import httpx
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
@@ -36,8 +39,46 @@ class AnswerRequest(BaseModel):
     limit: int = 5
 
 
-def load_library_chunks():
-    """把文档库切成带来源信息的片段，供 BM25 与融合使用。"""
+# 文档库片段与 BM25 索引缓存：按 SQLite 文件 mtime/大小失效，避免每次请求重建。
+_CACHE = {"key": None, "chunks": [], "index": None}
+
+# 复用 HTTP / Qdrant 客户端：Windows 上每次新建都要加载证书与连接配置，
+# 实测分别约 1 秒和 0.8 秒，是请求慢的主因。
+_HTTP_CLIENT = None
+_QDRANT_CLIENT = {"url": None, "client": None}
+
+
+def _get_http_client():
+    global _HTTP_CLIENT
+    if _HTTP_CLIENT is None:
+        _HTTP_CLIENT = httpx.AsyncClient(timeout=60)
+    return _HTTP_CLIENT
+
+
+def _get_qdrant_client(settings):
+    if _QDRANT_CLIENT["client"] is None or _QDRANT_CLIENT["url"] != settings.qdrant_url:
+        _QDRANT_CLIENT["client"] = make_client(settings)
+        _QDRANT_CLIENT["url"] = settings.qdrant_url
+    return _QDRANT_CLIENT["client"]
+
+
+def _database_signature():
+    path = Path(
+        os.getenv("SMARTDOCS_DATABASE_PATH") or document_store.DEFAULT_DATABASE
+    )
+    try:
+        stat = path.stat()
+        return (str(path), stat.st_mtime_ns, stat.st_size)
+    except OSError:
+        return (str(path), None, None)
+
+
+def load_library_index():
+    """返回 (片段列表, BM25 索引)；文档库不变时复用缓存。"""
+    signature = _database_signature()
+    if _CACHE["key"] == signature:
+        return _CACHE["chunks"], _CACHE["index"]
+
     chunks = []
     for entry in document_store.list_documents():
         document = document_store.load_document(entry["document_id"])
@@ -51,24 +92,31 @@ def load_library_chunks():
                     "filename": document["filename"],
                 }
             )
-    return chunks
+    index = BM25Index(chunks) if chunks else None
+    _CACHE.update(key=signature, chunks=chunks, index=index)
+    return chunks, index
 
 
 async def hybrid_retrieve(question, limit=5):
     settings = get_settings()
-    chunks = load_library_chunks()
+    chunks, index = load_library_index()
     if not chunks:
         return []
 
-    bm25_ranked = bm25_items(BM25Index(chunks).search(question, limit=30))
+    bm25_ranked = (
+        bm25_items(index.search(question, limit=30)) if index is not None else []
+    )
 
     dense_ranked = []
     try:
-        async with httpx.AsyncClient(timeout=60) as client:
-            vector = await embed_query(question, settings=settings, client=client)
-        qdrant = make_client(settings)
+        vector = await embed_query(
+            question, settings=settings, client=_get_http_client()
+        )
         points = search_dense(
-            qdrant, settings.qdrant_collection, vector, limit=30
+            _get_qdrant_client(settings),
+            settings.qdrant_collection,
+            vector,
+            limit=30,
         )
         dense_ranked = dense_items(points)
     except Exception:
@@ -76,8 +124,10 @@ async def hybrid_retrieve(question, limit=5):
         dense_ranked = []
 
     fused = reciprocal_rank_fusion([dense_ranked, bm25_ranked], limit=20)
-    reranked = await rerank_llm(question, fused, settings=settings)
-    return reranked[:limit]
+    # 尊重 SMARTDOCS_RERANK_MODE：none 时跳过额外的 LLM 调用。
+    if settings.rerank_mode == "llm":
+        fused = await rerank_llm(question, fused, settings=settings)
+    return fused[:limit]
 
 
 @router.post("/search")

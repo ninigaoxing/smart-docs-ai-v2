@@ -102,13 +102,15 @@ docker compose up --build
 | hybrid（RRF） | 1.000 | 1.000 | 0.971 | 0.979 |
 | hybrid+rerank（1.5B） | 1.000 | 1.000 | 0.898 | 0.925 |
 
-答案指标：citation precision 0.938、recall 0.943、exact-match 0.857、answer term pass 0.829、abstention accuracy 0.778、P95 延迟 1.073 s。
+答案指标：citation precision 0.938、recall 0.943、exact-match 0.857、answer term pass 0.829、abstention accuracy 0.778、P95 延迟 1.073 s（这里只统计答案生成，不含检索与重排）。
 
 ### 限制与成本
 
 - `bge-m3` 已拉取（约 1.2 GB，1024 维），嵌入已切到 bge-m3；换嵌入模型后必须重新 reindex，旧向量不能混用。
 - 在本评测集上 bge-m3 的 dense/hybrid MRR（0.971）略低于 `qwen3-embedding:0.6b`（0.986），差异来自小样本；重排接 1.5B 后 MRR 降到 0.898，配置 DeepSeek 后应用 `--answers` 重跑对比。
 - 引用数字核对 + 价格/送达守卫把 citation exact-match 提到 0.857、弃答准确率 0.778；剩余 2 个不可回答用例（主板/加急报价）仍会被 1.5B 误答。
+- 延迟（本机、4 片段）：`/v2/search` 关闭重排约 **0.06 s**、开启 LLM 重排约 **1.8 s**；作答约 **0.9 s**。旧接口未改动，速度不变。
+- 慢的主因不是检索，而是默认开启的 LLM 重排；想更快可设 `SMARTDOCS_RERANK_MODE=none`。
 - DeepSeek 只用于主问答/重排，费用低；Qdrant 与 Ollama 本地免费。密钥只从环境变量读取，`.env` 已在 `.gitignore`。
 
 ## 本机启动

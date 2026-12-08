@@ -174,6 +174,31 @@
   - 重跑评测后：citation precision 0.689→0.938、exact-match 0.429→0.857。
   - 观察：本机 1.5B 作答的引用页仍会波动（同一问题有时只引错误页），数字核对只在「至少有一页对得上」时删除，属保守设计。
 
+## 性能优化（2026-12-08）
+
+排查「升级后是不是变慢了」时发现：主要开销不在检索，而在每次请求重复创建客户端。
+
+- `httpx.AsyncClient` 每次新建约 1.0 秒，`QdrantClient` 每次新建约 0.8 秒（Windows 上加载证书/连接配置）。
+- 每次请求还重建 BM25 索引（首次约 0.35 秒，主要是 jieba 词典加载）。
+
+修复：
+
+- `app/api_v2.py`：模块级复用 HTTP / Qdrant 客户端；文档片段与 BM25 索引按 SQLite 文件 mtime/大小缓存。
+- `/v2/search` 现在尊重 `SMARTDOCS_RERANK_MODE`，`none` 时跳过额外 LLM 调用。
+
+实测（4 片段，本机）：
+
+| 场景 | 修复前 | 修复后 |
+| --- | ---: | ---: |
+| `/v2/search`（关闭重排） | 1773 ms | **63 ms** |
+| `/v2/search`（LLM 重排） | 3651 ms | **1809 ms** |
+| 查询嵌入 | 43 ms | 43 ms |
+| Qdrant dense 检索 | 14 ms | 14 ms |
+
+- 重排的约 1.75 秒是「多花时间换质量」，可用 `SMARTDOCS_RERANK_MODE=none` 关闭。
+- 作答约 0.9 秒；评测报告里的 P95 1.073 秒只是答案生成，不含检索/重排。
+- 旧接口 `/documents`、`/library/{id}/query`、`/library/query` 未改动，速度不变。
+
 ## 交付状态快照（2026-12-07 19:45）
 
 - 代码：新增 `POST /library/query` 与工作台「全部文档」，工作区有未提交改动；本轮未执行 Git 提交。
