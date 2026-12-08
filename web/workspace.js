@@ -18,6 +18,7 @@ const elements = {
   question: byId("question"),
   query: byId("query"),
   mode: byId("search-mode"),
+  v2: byId("v2-toggle"),
   ask: byId("ask-button"),
   questionStatus: byId("question-status"),
   result: byId("result-panel"),
@@ -79,11 +80,14 @@ function updateControls() {
   elements.file.disabled = busy;
   elements.upload.disabled = busy || !elements.file.files.length;
   elements.refreshLibrary.disabled = busy;
-  elements.ask.disabled = busy || (!selectedDocument() && !answeringAllDocuments());
+  elements.ask.disabled = busy || (elements.v2.checked
+    ? !documents.length
+    : (!selectedDocument() && !answeringAllDocuments()));
   elements.remove.disabled = busy;
   elements.remove.hidden = !selectedDocument();
-  elements.query.disabled = busy;
-  elements.mode.disabled = busy;
+  elements.query.disabled = busy || elements.v2.checked;
+  elements.mode.disabled = busy || elements.v2.checked;
+  elements.v2.disabled = busy;
   elements.documentList.querySelectorAll("button").forEach((item) => { item.disabled = busy; });
 }
 
@@ -273,6 +277,8 @@ elements.uploadForm.addEventListener("submit", (event) => {
   });
 });
 
+elements.v2.addEventListener("change", updateControls);
+
 elements.question.addEventListener("keydown", (event) => {
   if (event.key !== "Enter" || !event.ctrlKey || event.isComposing) return;
   event.preventDefault();
@@ -287,30 +293,65 @@ elements.questionForm.addEventListener("submit", (event) => {
   const query = elements.query.value.trim();
   const mode = elements.mode.value;
   const allDocuments = answeringAllDocuments();
-  if (busy || (!selectedDocument() && !allDocuments)) return;
-  if (!question || (mode === "keyword" && !query)) {
-    if (mode === "keyword" && !query) {
-      elements.query.closest("details").open = true;
-      elements.query.focus();
-      status(elements.questionStatus, "关键词检索需要填写关键词。", true);
-    } else {
+  const useV2 = elements.v2.checked;
+  if (busy) return;
+
+  if (useV2) {
+    if (!documents.length) {
+      status(elements.questionStatus, "文档库为空，请先上传 PDF。", true);
+      return;
+    }
+    if (!question) {
       elements.question.focus();
       status(elements.questionStatus, "请输入要提问的内容。", true);
+      return;
     }
-    return;
+  } else {
+    if (!selectedDocument() && !allDocuments) return;
+    if (!question || (mode === "keyword" && !query)) {
+      if (mode === "keyword" && !query) {
+        elements.query.closest("details").open = true;
+        elements.query.focus();
+        status(elements.questionStatus, "关键词检索需要填写关键词。", true);
+      } else {
+        elements.question.focus();
+        status(elements.questionStatus, "请输入要提问的内容。", true);
+      }
+      return;
+    }
   }
-  const data = new FormData();
-  data.set("question", question);
-  data.set("query", query);
-  data.set("semantic_search", String(mode === "semantic"));
-  data.set("vector_search", String(mode === "character"));
-  if (!allDocuments) data.set("compact_response", "true");
-  runAction(elements.questionStatus, "正在检索并生成回答…", async () => {
-    const path = allDocuments ? "/library/query" : `/library/${activeId}/query`;
-    const reply = await request(path, { method: "POST", body: data });
-    renderAnswer(reply, question);
-    status(elements.questionStatus, "回答已就绪。");
-  });
+
+  runAction(
+    elements.questionStatus,
+    useV2 ? "正在混合检索并生成回答…" : "正在检索并生成回答…",
+    async () => {
+      if (useV2) {
+        // 升级检索：BM25 + Qdrant dense + RRF + 重排，始终检索全部文档。
+        const reply = await request("/v2/answer", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question, limit: 5 }),
+        });
+        renderAnswer(reply, question);
+        const model = reply.model_used ? `模型 ${reply.model_used}` : "升级检索";
+        status(
+          elements.questionStatus,
+          `回答已就绪（${model}${reply.fallback_used ? " · 已降级" : ""}）。`
+        );
+        return;
+      }
+      const data = new FormData();
+      data.set("question", question);
+      data.set("query", query);
+      data.set("semantic_search", String(mode === "semantic"));
+      data.set("vector_search", String(mode === "character"));
+      if (!allDocuments) data.set("compact_response", "true");
+      const path = allDocuments ? "/library/query" : `/library/${activeId}/query`;
+      const reply = await request(path, { method: "POST", body: data });
+      renderAnswer(reply, question);
+      status(elements.questionStatus, "回答已就绪。");
+    }
+  );
 });
 
 elements.remove.addEventListener("click", () => {

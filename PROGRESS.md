@@ -136,9 +136,9 @@
 | dense（Qdrant） | 1.000 | 1.000 | 0.971 | 0.979 |
 | bm25（jieba） | 0.171 | 0.171 | 0.171 | 0.171 |
 | hybrid（RRF） | 1.000 | 1.000 | 0.971 | 0.979 |
-| hybrid+rerank（1.5B） | 1.000 | 1.000 | 0.898 | 0.925 |
+| hybrid+rerank（1.5B） | 1.000 | 1.000 | 0.933 | 0.952 |
 
-- 答案指标（引用数字核对 + 价格/送达守卫）：citation precision 0.938、recall 0.943、exact-match 0.857、answer term pass 0.829、abstention accuracy 0.778、错误数 0、P95 延迟 1.073 秒、平均 0.873 秒。
+- 答案指标（引用数字核对 + 价格/送达守卫 + 引用修复）：citation precision 0.919、recall 0.943、exact-match 0.829、answer term pass 0.800、abstention accuracy 0.778、错误数 0、P95 延迟 1.015 秒、平均 0.864 秒。
 - 嵌入 `bge-m3`（1024 维），重排与作答用本机 `qwen2.5:1.5b`。
 
 ### 发现
@@ -198,6 +198,29 @@
 - 重排的约 1.75 秒是「多花时间换质量」，可用 `SMARTDOCS_RERANK_MODE=none` 关闭。
 - 作答约 0.9 秒；评测报告里的 P95 1.073 秒只是答案生成，不含检索/重排。
 - 旧接口 `/documents`、`/library/{id}/query`、`/library/query` 未改动，速度不变。
+
+## 真实库端到端与工作台开关（2026-12-08）
+
+### 真实文档库
+
+- 用临时脚本把 `workspace_files/output/` 的两份演示 PDF 写入真实库 `workspace_files/data/library.sqlite3`（id 1、2）。
+- 用 bge-m3 重新 reindex：4 个片段，集合 `smartdocs_chunks_v1`，alias 正常。
+- 启动服务（8020）真实 HTTP 验证：`/`、`/library`、`/app`、`/assets/workspace.js`、`/health` 均 200；`/v2/search` 与 `/v2/answer` 返回 200。
+
+### 工作台「升级检索」开关
+
+- `web/index.html` 在「检索设置」里新增 `<input id="v2-toggle">`。
+- `web/workspace.js`：勾选后问题改走 `POST /v2/answer`（BM25 + Qdrant + RRF + 重排，检索全部文档），复用 `renderAnswer` 展示回答、引用、检索片段和引用页全文；状态栏显示 `model_used` 与是否降级。
+- 未勾选时完全保持旧行为；勾选时关键词与检索模式输入框禁用（v2 不使用它们）。
+- `test_workbench_element_ids_and_assets_exist` 通过（新 id 与静态资源一致）。
+- **浏览器人工点选待验证**。
+
+### 引用修复与多文档键（端到端时发现）
+
+- 1.5B 把「7天」的引用错误指到 `demo.pdf` 第 1 页（发货信息）。`app/rag/citation.py` 增加修复：模型引用的页都对不上回答数字时，改引真正包含这些数字的来源。
+- 修正多文档引用键：`generate_answer` 的 `sources["page"]` 改用引用键（如 `d2p2`），否则数字核对和引用映射对不上，多文档引用会变成空数组。
+- 单测补 3 项（错误页修复、多文档引用键、数字比较），共 **65 项**全部通过。
+- 重跑 44 例评测：citation precision 0.919、recall 0.943、exact-match 0.829、term pass 0.800、abstention 0.778、P95 1.015 秒（1.5B 作答本身有波动）。
 
 ## 交付状态快照（2026-12-07 19:45）
 

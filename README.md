@@ -53,7 +53,9 @@ flowchart TD
 | --- | --- | --- |
 | GET | `/health` | Qdrant / Ollama / DeepSeek 依赖状态 |
 | POST | `/v2/search` | 混合检索（BM25 + dense + RRF + 重排），返回片段与分数 |
-| POST | `/v2/answer` | 混合检索 + DeepSeek/Ollama 问答，返回 `answer`、`citations`、`model_used`、`fallback_used` |
+| POST | `/v2/answer` | 混合检索 + DeepSeek/Ollama 问答，返回 `answer`、`citations`、`matches`、`pages`、`model_used`、`fallback_used` |
+
+工作台「检索设置」里新增「升级检索」开关：勾选后问题改走 `/v2/answer`（检索全部文档），状态栏会显示所用模型与是否降级；不勾选时完全保持旧行为。
 
 ### 快速开始（原生）
 
@@ -100,15 +102,15 @@ docker compose up --build
 | dense（Qdrant） | 1.000 | 1.000 | 0.971 | 0.979 |
 | bm25（jieba） | 0.171 | 0.171 | 0.171 | 0.171 |
 | hybrid（RRF） | 1.000 | 1.000 | 0.971 | 0.979 |
-| hybrid+rerank（1.5B） | 1.000 | 1.000 | 0.898 | 0.925 |
+| hybrid+rerank（1.5B） | 1.000 | 1.000 | 0.933 | 0.952 |
 
-答案指标：citation precision 0.938、recall 0.943、exact-match 0.857、answer term pass 0.829、abstention accuracy 0.778、P95 延迟 1.073 s（这里只统计答案生成，不含检索与重排）。
+答案指标：citation precision 0.919、recall 0.943、exact-match 0.829、answer term pass 0.800、abstention accuracy 0.778、P95 延迟 1.015 s（这里只统计答案生成，不含检索与重排）。
 
 ### 限制与成本
 
 - `bge-m3` 已拉取（约 1.2 GB，1024 维），嵌入已切到 bge-m3；换嵌入模型后必须重新 reindex，旧向量不能混用。
 - 在本评测集上 bge-m3 的 dense/hybrid MRR（0.971）略低于 `qwen3-embedding:0.6b`（0.986），差异来自小样本；重排接 1.5B 后 MRR 降到 0.898，配置 DeepSeek 后应用 `--answers` 重跑对比。
-- 引用数字核对 + 价格/送达守卫把 citation exact-match 提到 0.857、弃答准确率 0.778；剩余 2 个不可回答用例（主板/加急报价）仍会被 1.5B 误答。
+- 引用数字核对 + 价格/送达守卫 + 引用修复把 citation exact-match 提到 0.829、弃答准确率 0.778；剩余 2 个不可回答用例（主板/加急报价）仍会被 1.5B 误答，且 1.5B 作答本身有波动。
 - 延迟（本机、4 片段）：`/v2/search` 关闭重排约 **0.06 s**、开启 LLM 重排约 **1.8 s**；作答约 **0.9 s**。旧接口未改动，速度不变。
 - 慢的主因不是检索，而是默认开启的 LLM 重排；想更快可设 `SMARTDOCS_RERANK_MODE=none`。
 - DeepSeek 只用于主问答/重排，费用低；Qdrant 与 Ollama 本地免费。密钥只从环境变量读取，`.env` 已在 `.gitignore`。

@@ -139,6 +139,47 @@ async def search(request: SearchRequest):
     return {"mode": "hybrid", "matches": matches}
 
 
+def _resolve_citations(citations, matches, multi_document):
+    """把模型返回的引用键映射回 {document_id, filename, page}。"""
+    by_key = {}
+    for match in matches:
+        key = match.get("citation_key") if multi_document else match["page"]
+        by_key[key] = match
+    resolved = []
+    seen = set()
+    for key in citations:
+        match = by_key.get(key)
+        if not match:
+            continue
+        ident = (match["document_id"], match["page"])
+        if ident in seen:
+            continue
+        seen.add(ident)
+        resolved.append(
+            {
+                "document_id": match["document_id"],
+                "filename": match["filename"],
+                "page": match["page"],
+            }
+        )
+    return resolved
+
+
+def _load_cited_pages(cited):
+    """取引用页的完整正文，供工作台展开核对。"""
+    pages = []
+    for item in cited:
+        document = document_store.load_document(item["document_id"])
+        if not document:
+            continue
+        text = next(
+            (page["text"] for page in document["pages"] if page["page"] == item["page"]),
+            "",
+        )
+        pages.append({**item, "text": text})
+    return pages
+
+
 @router.post("/answer")
 async def answer(request: AnswerRequest):
     question = request.question.strip()
@@ -149,9 +190,10 @@ async def answer(request: AnswerRequest):
         return {
             "answer": INSUFFICIENT,
             "citations": [],
+            "matches": [],
+            "pages": [],
             "model_used": None,
             "fallback_used": False,
-            "sources": [],
         }
 
     settings = get_settings()
@@ -163,12 +205,16 @@ async def answer(request: AnswerRequest):
     result = await generate_answer(
         question, matches, multi_document=multi_document, settings=settings
     )
-    result["sources"] = [
+    cited = _resolve_citations(result["citations"], matches, multi_document)
+    result["citations"] = cited
+    result["matches"] = [
         {
             "document_id": match["document_id"],
             "filename": match["filename"],
             "page": match["page"],
+            "text": match["text"],
         }
         for match in matches
     ]
+    result["pages"] = _load_cited_pages(cited)
     return result

@@ -109,6 +109,15 @@ def drop_citations_without_answer_numbers(answer, citations, sources):
         if page_numbers.get(page) and page_numbers[page] & numbers
     ]
     if not matched:
+        # 模型引用的页都对不上回答数字时，改用确实包含这些数字的来源，
+        # 避免把「7 天」指到只写了「3 个工作日」的页面上。
+        repaired = [
+            source["page"]
+            for source in sources
+            if text_numbers(source["text"]) & numbers
+        ]
+        if repaired:
+            return list(dict.fromkeys(repaired))[:3]
         return citations
 
     kept = []

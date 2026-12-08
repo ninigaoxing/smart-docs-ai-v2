@@ -156,6 +156,44 @@ class AnswerTests(unittest.IsolatedAsyncioTestCase):
         # 第 1 页只有 3 business days，与回答的 14 天对不上，应被剔除。
         self.assertEqual(result["citations"], [2])
 
+    async def test_multi_document_citations_use_keys(self):
+        settings = settings_with_key()
+        sources = [
+            {
+                "page": 1,
+                "text": "退款期限为签收后十四天。",
+                "citation_key": "d1p1",
+                "document_id": 1,
+                "filename": "a.pdf",
+            },
+            {
+                "page": 1,
+                "text": "退款期限为签收后七天。",
+                "citation_key": "d2p1",
+                "document_id": 2,
+                "filename": "b.pdf",
+            },
+        ]
+        client = FakeClient([model_reply("两份文档分别写了 14 天和 7 天。", ["d1p1", "d2p1"])])
+        result = await generate_answer(
+            "退款期限是多少？",
+            sources,
+            multi_document=True,
+            settings=settings,
+            client=client,
+        )
+        self.assertEqual(set(result["citations"]), {"d1p1", "d2p1"})
+
+    def test_citation_is_repaired_when_model_cites_wrong_page(self):
+        from app.rag.citation import drop_citations_without_answer_numbers
+
+        sources = [
+            {"page": 1, "text": "Shipping takes 3 business days."},
+            {"page": 2, "text": "商品可在签收后七天内寄回。"},
+        ]
+        repaired = drop_citations_without_answer_numbers("7天内寄回", [1], sources)
+        self.assertEqual(repaired, [2])
+
     async def test_chinese_number_is_compared_across_forms(self):
         settings = settings_with_key()
         sources = [

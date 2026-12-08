@@ -177,8 +177,9 @@ async def generate_answer(question, matches, *, multi_document=False, settings=N
         }
     sources = []
     for match in matches:
+        # 多文档时引用键是 d<id>p<page>；引用核对和映射都必须用同一个键。
         key = match.get("citation_key") if multi_document else match["page"]
-        sources.append({"key": key, "page": match["page"], "text": match["text"]})
+        sources.append({"key": key, "page": key, "text": match["text"]})
     allowed_keys = sorted({source["key"] for source in sources})
     if not allowed_keys:
         return {
