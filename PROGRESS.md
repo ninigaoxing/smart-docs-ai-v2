@@ -119,6 +119,48 @@
 - bge-m3 仍未拉取；嵌入仍用 `qwen3-embedding:0.6b` 代替。
 - 本轮（2026-12-08）曾把 DeepSeek 密钥打印到会话输出，建议学习者在 DeepSeek 后台轮换密钥并同步更新本机凭据文件。
 
+## Stage 3 评估层（2026-12-08）
+
+### 已实现
+
+- `eval/build_dataset.py` → `eval/dataset.json`：**44 例**（35 可回答、9 不可回答；36 中文、8 英文），覆盖旧 25 例 + 多文档、跨语言、不可回答、干扰页。
+- `eval/evaluate_rag.py`：五组检索模式（legacy / dense / bm25 / hybrid / hybrid+rerank）的 Recall@5、Recall@10、MRR、nDCG@5；`--answers` 额外计算 citation precision/recall/exact-match、answer term pass、abstention accuracy、P95 延迟；输出 JSON + Markdown 报告。
+- `app/rag/rerank.py`：新增异步 `rerank_llm`（DeepSeek 优先，未配置密钥时用本机 Ollama；失败安全退化）。
+- `app/rag/vector_store.py`：`search_dense` 支持 payload 过滤（评测按用例隔离）。
+
+### 实际验证结果（44 例，`eval/reports/report-20261208.md`）
+
+| 模式 | Recall@5 | Recall@10 | MRR | nDCG@5 |
+| --- | ---: | ---: | ---: | ---: |
+| legacy（字符二元组） | 0.829 | 0.829 | 0.814 | 0.818 |
+| dense（Qdrant） | 1.000 | 1.000 | 0.986 | 0.987 |
+| bm25（jieba） | 0.171 | 0.171 | 0.171 | 0.171 |
+| hybrid（RRF） | 1.000 | 1.000 | 0.986 | 0.989 |
+| hybrid+rerank（1.5B） | 1.000 | 1.000 | 0.912 | 0.936 |
+
+- 答案指标：citation precision 0.689、recall 0.957、exact-match 0.429、answer term pass 0.829、abstention accuracy 0.667、错误数 0、P95 延迟 1.042 秒、平均 0.95 秒。
+- 嵌入 `qwen3-embedding:0.6b`（bge-m3 未拉取），重排与作答用本机 `qwen2.5:1.5b`。
+
+### 发现
+
+- 本评测集的文档都很短，dense/hybrid 的 Recall 都是 1.0，区分度主要看 MRR/nDCG。
+- BM25 只有 0.171：多数用例的中文问句与原文用词不同，纯词面匹配覆盖有限。
+- 1.5B 本地重排把 MRR 从 0.986 拉到 0.912，说明小模型重排不可靠；配置 DeepSeek 后应重跑。
+- citation exact-match 0.429、abstention 0.667 偏低，是之后的重点优化项。
+
+## Stage 4 部署与文档（2026-12-08）
+
+### 已实现
+
+- `Dockerfile`：`python:3.13-slim`、非 root 用户、`/health` healthcheck。
+- `docker-compose.yml`：`qdrant` + `app`，Ollama 走宿主机 `host.docker.internal`，Linux 用 `host-gateway`。
+- `.dockerignore`：排除 `.venv`、`workspace_files`、报告与缓存。
+- `README.md` 新增「生产级 RAG 升级」一节：Mermaid 架构图、新增模块表、原生/Docker 快速开始、评测指标表、限制与成本。
+
+### 未验证
+
+- 本机没有 Docker / WSL / Podman，`Dockerfile` 与 `docker-compose.yml` **未实际构建启动**，只做了静态编写；需要在有 Docker 的机器上验证一次。
+
 ## 交付状态快照（2026-12-07 19:45）
 
 - 代码：新增 `POST /library/query` 与工作台「全部文档」，工作区有未提交改动；本轮未执行 Git 提交。

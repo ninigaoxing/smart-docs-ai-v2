@@ -2,6 +2,107 @@
 
 把文本型 PDF 保存到本机文档库，用关键词、字符相似度或语义检索定位片段，让本机 Ollama 根据片段回答问题。回答附带文件名和 PDF 页码，可直接展开对应原文；也可以选择「全部文档」跨文档检索。
 
+## 生产级 RAG 升级（Stage 0–4）
+
+在原「本机 Ollama + SQLite + 三选一检索」的基础上，增加了 Qdrant 向量库、BM25、RRF 融合、可插拔重排和 DeepSeek 主问答（Ollama 降级）。旧接口和旧检索模式保持可用，升级通过开关切换。
+
+技术栈：Python 3.13 · FastAPI · Qdrant 1.20.3 · BM25（jieba + rank_bm25）· 本机 Ollama（嵌入/降级）· DeepSeek API（主问答）· SQLite · PyMuPDF。
+
+```mermaid
+flowchart TD
+    UI[浏览器 / API] --> API[FastAPI<br/>旧接口保留]
+    API --> H[GET /health<br/>Qdrant / Ollama / DeepSeek]
+    API --> UP[入库<br/>PyMuPDF → 切片 500/80]
+    UP --> EMB[嵌入<br/>bge-m3 / qwen3-embedding]
+    EMB --> Q[(Qdrant<br/>smartdocs_chunks_v1)]
+    EMB --> DB[(SQLite 元数据)]
+    API --> RET[检索]
+    RET --> BM[BM25 top-30]
+    RET --> DE[Qdrant dense top-30]
+    BM --> RRF[RRF 融合]
+    DE --> RRF
+    RRF --> RR[可插拔重排<br/>llm / cross-encoder / none]
+    RR --> ANS[DeepSeek 主问答<br/>JSON Schema]
+    ANS -->|失败重试 1 次| ANS
+    ANS -->|仍失败| OLL[Ollama 降级]
+    OLL --> OUT[回答 + 引用校验]
+    ANS --> OUT
+```
+
+新增模块（开关切换，`legacy` 始终可用）：
+
+| 模块 | 作用 |
+| --- | --- |
+| `app/config.py` | 集中环境变量配置，支持 `.env` |
+| `app/health.py` | `/health` 依赖健康检查 |
+| `app/rag/chunking.py` | 按页切片 500/80，稳定 `chunk_index` |
+| `app/rag/embedding.py` | Ollama 批量嵌入 + 维度校验 |
+| `app/rag/vector_store.py` | Qdrant 集合/alias/幂等 upsert/dense 检索 |
+| `app/rag/bm25.py` | jieba + rank_bm25，回退字符 bigram |
+| `app/rag/hybrid.py` | RRF 融合 |
+| `app/rag/rerank.py` | `none / llm / cross-encoder` 可插拔重排 |
+| `app/rag/answer.py` | DeepSeek 主 + Ollama 降级 + 引用校验 |
+| `scripts/reindex.py` | SQLite → Qdrant 幂等重建 |
+| `scripts/compare_retrieval.py` | 四模式检索对比 |
+| `scripts/verify_answer.py` | 四条问答路径真实 HTTP 验收 |
+| `eval/` | 44 例评测集与 5 组指标报告 |
+
+### 快速开始（原生）
+
+```powershell
+# 1) 启动 Qdrant（数据在 workspace_files/data/qdrant）
+scripts\start_qdrant.cmd
+
+# 2) 把演示 PDF 入库后重建索引（首次需要向量）
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+python scripts\reindex.py
+
+# 3) 启动服务，查看依赖状态
+run_demo.cmd
+# 浏览器打开 http://127.0.0.1:8002/health
+
+# 4) 四种检索模式对比
+python scripts\compare_retrieval.py --query "退货期限是多少？"
+```
+
+DeepSeek 密钥只从环境变量读取。需要主问答时，先点源脚本导出密钥，再启动服务或验收：
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+. .\scripts\run_dev.ps1
+python scripts\verify_answer.py
+```
+
+### Docker（本机没有 Docker，compose 仅静态校验）
+
+```bash
+docker compose up --build
+```
+
+- `qdrant` 与 `app` 两个服务；Ollama 在宿主机（`host.docker.internal:11434`），Linux 用 `host-gateway`。
+- 本机没有 Docker / WSL / Podman，因此 `Dockerfile` 与 `docker-compose.yml` 未实际构建验证，需要在有 Docker 的机器上跑一次。
+
+### 评测指标（2026-12-08，44 例）
+
+完整报告见 `eval/reports/report-20261208.md`。嵌入用 `qwen3-embedding:0.6b`（bge-m3 未拉取时的替代），重排与作答用本机 `qwen2.5:1.5b`。
+
+| 模式 | Recall@5 | Recall@10 | MRR | nDCG@5 |
+| --- | ---: | ---: | ---: | ---: |
+| legacy（字符二元组） | 0.829 | 0.829 | 0.814 | 0.818 |
+| dense（Qdrant） | 1.000 | 1.000 | 0.986 | 0.987 |
+| bm25（jieba） | 0.171 | 0.171 | 0.171 | 0.171 |
+| hybrid（RRF） | 1.000 | 1.000 | 0.986 | 0.989 |
+| hybrid+rerank（1.5B） | 1.000 | 1.000 | 0.912 | 0.936 |
+
+答案指标：citation precision 0.689、recall 0.957、exact-match 0.429、answer term pass 0.829、abstention accuracy 0.667、P95 延迟 1.042 s。
+
+### 限制与成本
+
+- 本机网络较慢，bge-m3（约 1.1 GB）尚未拉取；评测用 `qwen3-embedding:0.6b` 代替，换成 bge-m3 后需要重新 reindex。
+- 重排目前接 1.5B 本地模型，MRR 反而低于纯 hybrid；配置 DeepSeek 后可用 `--answers` 重跑对比。
+- 引用精度与弃答仍有提升空间（exact-match 0.429、abstention 0.667）。
+- DeepSeek 只用于主问答/重排，费用低；Qdrant 与 Ollama 本地免费。密钥只从环境变量读取，`.env` 已在 `.gitignore`。
+
 ## 本机启动
 
 在 Windows PowerShell 中进入项目根目录。项目已在 Python 3.13.9 上验证，运行依赖及版本见 `requirements.txt`。已有可用的 `.venv` 时可以跳过环境准备。

@@ -1,0 +1,19 @@
+# 本地环境与数据不进镜像
+.venv/
+workspace_files/
+.git/
+.gitignore
+.dockerignore
+
+# 缓存与临时产物
+__pycache__/
+*.pyc
+*.sqlite3
+*.sqlite3-journal
+*.log
+*.cache
+pip-*/
+
+# 评测报告与临时文件
+eval/reports/
+workspace_files/tmp/

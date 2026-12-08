@@ -1,0 +1,37 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.20.3
+    container_name: smartdocs-qdrant
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    restart: unless-stopped
+
+  app:
+    build: .
+    container_name: smartdocs-app
+    environment:
+      # 容器内用服务名访问 Qdrant；Ollama 跑在宿主机。
+      SMARTDOCS_QDRANT_URL: http://qdrant:6333
+      SMARTDOCS_OLLAMA_URL: http://host.docker.internal:11434
+      SMARTDOCS_EMBEDDING_MODEL: ${SMARTDOCS_EMBEDDING_MODEL:-bge-m3}
+      SMARTDOCS_EMBEDDING_DIM: ${SMARTDOCS_EMBEDDING_DIM:-1024}
+      SMARTDOCS_OLLAMA_CHAT_MODEL: ${SMARTDOCS_OLLAMA_CHAT_MODEL:-qwen2.5:1.5b}
+      SMARTDOCS_DEEPSEEK_MODEL: ${SMARTDOCS_DEEPSEEK_MODEL:-deepseek-flash}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      SMARTDOCS_DATABASE_PATH: /app/workspace_files/data/library.sqlite3
+    ports:
+      - "8000:8000"
+    volumes:
+      - app_data:/app/workspace_files/data
+    # Linux 上让 host.docker.internal 指向宿主机网关；Docker Desktop 自带该解析。
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - qdrant
+    restart: unless-stopped
+
+volumes:
+  qdrant_data:
+  app_data:

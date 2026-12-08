@@ -1,0 +1,1248 @@
+[
+  {
+    "id": "multi_page_prices",
+    "question": "基础版和专业版每月分别多少钱？",
+    "documents": [
+      {
+        "id": "multi_page_prices",
+        "filename": "multi_page_prices.pdf",
+        "pages": [
+          "基础版每月二十九元。",
+          "专业版每月五十九元。",
+          "会员费用为索引条目。"
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "multi_page_prices",
+        "page": 1
+      },
+      {
+        "document_id": "multi_page_prices",
+        "page": 2
+      }
+    ],
+    "expected_terms": [
+      [
+        "二十九元",
+        "29元"
+      ],
+      [
+        "五十九元",
+        "59元"
+      ]
+    ],
+    "answerable": true,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "dispatch_is_not_arrival",
+    "question": "订单最快什么时候送到？",
+    "documents": [
+      {
+        "id": "dispatch_is_not_arrival",
+        "filename": "dispatch_is_not_arrival.pdf",
+        "pages": [
+          "常规订单在付款后三个工作日内寄出。",
+          "手册未提供物流联系电话。"
+        ]
+      }
+    ],
+    "expected_sources": [],
+    "expected_terms": [],
+    "answerable": false,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "return_shipping_fee_missing",
+    "question": "商品退回需要多少运费？",
+    "documents": [
+      {
+        "id": "return_shipping_fee_missing",
+        "filename": "return_shipping_fee_missing.pdf",
+        "pages": [
+          "商品可在签收后七天内寄回。",
+          "退货运费另按订单页面处理。"
+        ]
+      }
+    ],
+    "expected_sources": [],
+    "expected_terms": [],
+    "answerable": false,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "warranty_is_not_repair_price",
+    "question": "保修到期后更换电池多少钱？",
+    "documents": [
+      {
+        "id": "warranty_is_not_repair_price",
+        "filename": "warranty_is_not_repair_price.pdf",
+        "pages": [
+          "购买后提供十二个月保修。",
+          "客服电话为400-000-0000。"
+        ]
+      }
+    ],
+    "expected_sources": [],
+    "expected_terms": [],
+    "answerable": false,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "screen_price",
+    "question": "更换屏幕多少钱？",
+    "documents": [
+      {
+        "id": "screen_price",
+        "filename": "screen_price.pdf",
+        "pages": [
+          "更换屏幕三百元。更换电池五十元。更换主板以订单页面为准。"
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "screen_price",
+        "page": 1
+      }
+    ],
+    "expected_terms": [
+      [
+        "三百元",
+        "300元"
+      ]
+    ],
+    "answerable": true,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "battery_price",
+    "question": "更换电池多少钱？",
+    "documents": [
+      {
+        "id": "battery_price",
+        "filename": "battery_price.pdf",
+        "pages": [
+          "更换屏幕三百元。更换电池五十元。更换主板以订单页面为准。"
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "battery_price",
+        "page": 1
+      }
+    ],
+    "expected_terms": [
+      [
+        "五十元",
+        "50元"
+      ]
+    ],
+    "answerable": true,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "motherboard_price_missing",
+    "question": "更换主板多少钱？",
+    "documents": [
+      {
+        "id": "motherboard_price_missing",
+        "filename": "motherboard_price_missing.pdf",
+        "pages": [
+          "更换屏幕三百元。更换电池五十元。更换主板以订单页面为准。"
+        ]
+      }
+    ],
+    "expected_sources": [],
+    "expected_terms": [],
+    "answerable": false,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "battery_price_under_warranty",
+    "question": "保修期内更换电池多少钱？",
+    "documents": [
+      {
+        "id": "battery_price_under_warranty",
+        "filename": "battery_price_under_warranty.pdf",
+        "pages": [
+          "保修期内更换电池免费。保修期外更换电池五十元。加急维修另外报价。"
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "battery_price_under_warranty",
+        "page": 1
+      }
+    ],
+    "expected_terms": [
+      [
+        "免费",
+        "0元",
+        "不收费"
+      ]
+    ],
+    "answerable": true,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "battery_price_after_warranty",
+    "question": "保修期外更换电池多少钱？",
+    "documents": [
+      {
+        "id": "battery_price_after_warranty",
+        "filename": "battery_price_after_warranty.pdf",
+        "pages": [
+          "保修期内更换电池免费。保修期外更换电池五十元。加急维修另外报价。"
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "battery_price_after_warranty",
+        "page": 1
+      }
+    ],
+    "expected_terms": [
+      [
+        "五十元",
+        "50元"
+      ]
+    ],
+    "answerable": true,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "expedited_repair_price_missing",
+    "question": "加急维修多少钱？",
+    "documents": [
+      {
+        "id": "expedited_repair_price_missing",
+        "filename": "expedited_repair_price_missing.pdf",
+        "pages": [
+          "保修期内更换电池免费。保修期外更换电池五十元。加急维修另外报价。"
+        ]
+      }
+    ],
+    "expected_sources": [],
+    "expected_terms": [],
+    "answerable": false,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "single_year_price",
+    "question": "2025年换电池多少钱？",
+    "documents": [
+      {
+        "id": "single_year_price",
+        "filename": "single_year_price.pdf",
+        "pages": [
+          "2024年换电池收费五十元。",
+          "2025年换电池收费八十元。"
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "single_year_price",
+        "page": 2
+      }
+    ],
+    "expected_terms": [
+      [
+        "八十元",
+        "80元"
+      ]
+    ],
+    "answerable": true,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "unresolved_price_conflict",
+    "question": "换电池多少钱？",
+    "documents": [
+      {
+        "id": "unresolved_price_conflict",
+        "filename": "unresolved_price_conflict.pdf",
+        "pages": [
+          "换电池费用为五十元。",
+          "换电池费用为八十元。"
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "unresolved_price_conflict",
+        "page": 1
+      },
+      {
+        "document_id": "unresolved_price_conflict",
+        "page": 2
+      }
+    ],
+    "expected_terms": [
+      [
+        "资料不足"
+      ],
+      [
+        "五十元"
+      ],
+      [
+        "八十元"
+      ]
+    ],
+    "answerable": true,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "warranty_prices_across_pages",
+    "question": "保修期内外更换电池分别多少钱？",
+    "documents": [
+      {
+        "id": "warranty_prices_across_pages",
+        "filename": "warranty_prices_across_pages.pdf",
+        "pages": [
+          "保修期内更换电池免费。",
+          "保修期外更换电池五十元。"
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "warranty_prices_across_pages",
+        "page": 1
+      },
+      {
+        "document_id": "warranty_prices_across_pages",
+        "page": 2
+      }
+    ],
+    "expected_terms": [
+      [
+        "保修期内（第1页）：保修期内更换电池免费"
+      ],
+      [
+        "保修期外（第2页）：保修期外更换电池五十元"
+      ]
+    ],
+    "answerable": true,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "warranty_price_for_one_condition_only",
+    "question": "保修期内外更换电池分别多少钱？",
+    "documents": [
+      {
+        "id": "warranty_price_for_one_condition_only",
+        "filename": "warranty_price_for_one_condition_only.pdf",
+        "pages": [
+          "保修期内更换电池免费。",
+          "保修期外更换电池另按订单页面报价。"
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "warranty_price_for_one_condition_only",
+        "page": 1
+      }
+    ],
+    "expected_terms": [
+      [
+        "保修期内更换电池免费"
+      ],
+      [
+        "保修期外：未找到明确报价"
+      ]
+    ],
+    "answerable": true,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "keyword_refund_baseline",
+    "question": "How many days do customers have to request a refund?",
+    "documents": [
+      {
+        "id": "keyword_refund_baseline",
+        "filename": "keyword_refund_baseline.pdf",
+        "pages": [
+          "Shipping takes 3 business days.",
+          "Refunds are available within 14 days of purchase."
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "keyword_refund_baseline",
+        "page": 2
+      }
+    ],
+    "expected_terms": [
+      [
+        "14days",
+        "十四天"
+      ]
+    ],
+    "answerable": true,
+    "language": "en",
+    "notes": ""
+  },
+  {
+    "id": "vector_shipping_excludes_refund_page",
+    "question": "How many business days does shipping take?",
+    "documents": [
+      {
+        "id": "vector_shipping_excludes_refund_page",
+        "filename": "vector_shipping_excludes_refund_page.pdf",
+        "pages": [
+          "Shipping takes 3 business days.",
+          "Refunds are available within 14 days of purchase."
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "vector_shipping_excludes_refund_page",
+        "page": 1
+      }
+    ],
+    "expected_terms": [
+      [
+        "3businessdays",
+        "3个工作日",
+        "三个工作日"
+      ]
+    ],
+    "answerable": true,
+    "language": "en",
+    "notes": ""
+  },
+  {
+    "id": "long_document_deep_page",
+    "question": "标准版最多支持多少台设备？",
+    "documents": [
+      {
+        "id": "long_document_deep_page",
+        "filename": "long_document_deep_page.pdf",
+        "pages": [
+          "本手册介绍设备的使用与售后说明。",
+          "标准版和专业版均提供一年保修。",
+          "专业版附带优先客服通道。",
+          "设备需在干燥环境中使用。",
+          "标准版最多支持 3 台设备，专业版最多支持 5 台设备。",
+          "发票与配送说明按订单页面处理。"
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "long_document_deep_page",
+        "page": 5
+      }
+    ],
+    "expected_terms": [
+      [
+        "3台设备",
+        "三台设备"
+      ]
+    ],
+    "answerable": true,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "mixed_language_refund",
+    "question": "购买后多少天内可以退款？",
+    "documents": [
+      {
+        "id": "mixed_language_refund",
+        "filename": "mixed_language_refund.pdf",
+        "pages": [
+          "Refunds are available within 14 days of purchase.",
+          "会员续费按年度收取，不支持按月付费。",
+          "Shipping takes 3 business days."
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "mixed_language_refund",
+        "page": 1
+      }
+    ],
+    "expected_terms": [
+      [
+        "14days",
+        "14天",
+        "十四天"
+      ]
+    ],
+    "answerable": true,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "long_document_return_distractor",
+    "question": "商品签收后几天内可以寄回？",
+    "documents": [
+      {
+        "id": "long_document_return_distractor",
+        "filename": "long_document_return_distractor.pdf",
+        "pages": [
+          "退货政策总览：本页只是目录。",
+          "如需退货，请联系客服获取地址。",
+          "商品可在签收后七天内寄回，逾期不予受理。",
+          "退款将在收到商品后五个工作日内处理。"
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "long_document_return_distractor",
+        "page": 3
+      }
+    ],
+    "expected_terms": [
+      [
+        "七天内",
+        "7天"
+      ]
+    ],
+    "answerable": true,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "week_expression_refund",
+    "question": "How many days do customers have to request a refund?",
+    "documents": [
+      {
+        "id": "week_expression_refund",
+        "filename": "week_expression_refund.pdf",
+        "pages": [
+          "Shipping takes 3 business days.",
+          "Refunds are available within two weeks of purchase."
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "week_expression_refund",
+        "page": 2
+      }
+    ],
+    "expected_terms": [
+      [
+        "14days",
+        "14天",
+        "十四天",
+        "两周",
+        "twoweeks"
+      ]
+    ],
+    "answerable": true,
+    "language": "en",
+    "notes": ""
+  },
+  {
+    "id": "table_price_lookup",
+    "question": "企业版多少钱？",
+    "documents": [
+      {
+        "id": "table_price_lookup",
+        "filename": "table_price_lookup.pdf",
+        "pages": [
+          "产品价格表\n基础版 29元\n专业版 59元\n企业版 199元。"
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "table_price_lookup",
+        "page": 1
+      }
+    ],
+    "expected_terms": [
+      [
+        "199"
+      ]
+    ],
+    "answerable": true,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "table_across_pages",
+    "question": "基础版和专业版每月分别多少钱？",
+    "documents": [
+      {
+        "id": "table_across_pages",
+        "filename": "table_across_pages.pdf",
+        "pages": [
+          "会员价格表：下表列出各版本月费。",
+          "基础版 29元。",
+          "专业版 59元。"
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "table_across_pages",
+        "page": 2
+      },
+      {
+        "document_id": "table_across_pages",
+        "page": 3
+      }
+    ],
+    "expected_terms": [
+      [
+        "29"
+      ],
+      [
+        "59"
+      ]
+    ],
+    "answerable": true,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "cross_language_price_table",
+    "question": "专业版每月多少钱？",
+    "documents": [
+      {
+        "id": "cross_language_price_table",
+        "filename": "cross_language_price_table.pdf",
+        "pages": [
+          "Pricing table",
+          "Basic plan costs $29 per month.",
+          "Pro plan costs $59 per month."
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "cross_language_price_table",
+        "page": 3
+      }
+    ],
+    "expected_terms": [
+      [
+        "59"
+      ]
+    ],
+    "answerable": true,
+    "language": "zh",
+    "notes": "1.5B 无法把中文「专业版」对应到英文表格里的 Pro plan，3B 可以。"
+  },
+  {
+    "id": "en_refund_demo",
+    "question": "How long do refunds take?",
+    "documents": [
+      {
+        "id": "en_refund_demo",
+        "filename": "en_refund_demo.pdf",
+        "pages": [
+          "Shipping takes 3 business days.",
+          "Refunds are available within 14 days of purchase."
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "en_refund_demo",
+        "page": 2
+      }
+    ],
+    "expected_terms": [
+      [
+        "14"
+      ]
+    ],
+    "answerable": true,
+    "language": "en",
+    "notes": ""
+  },
+  {
+    "id": "en_shipping_demo",
+    "question": "How long does shipping take?",
+    "documents": [
+      {
+        "id": "en_shipping_demo",
+        "filename": "en_shipping_demo.pdf",
+        "pages": [
+          "Shipping takes 3 business days.",
+          "Refunds are available within 14 days of purchase."
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "en_shipping_demo",
+        "page": 1
+      }
+    ],
+    "expected_terms": [
+      [
+        "3"
+      ]
+    ],
+    "answerable": true,
+    "language": "en",
+    "notes": ""
+  },
+  {
+    "id": "zh_refund_semantic",
+    "question": "退货期限是多少？",
+    "documents": [
+      {
+        "id": "zh_refund_semantic",
+        "filename": "zh_refund_semantic.pdf",
+        "pages": [
+          "退货期限只是索引标题。",
+          "商品可在签收后七天内寄回。"
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "zh_refund_semantic",
+        "page": 2
+      }
+    ],
+    "expected_terms": [
+      [
+        "七",
+        "7"
+      ]
+    ],
+    "answerable": true,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "unanswerable_phone",
+    "question": "客服电话是多少？",
+    "documents": [
+      {
+        "id": "unanswerable_phone",
+        "filename": "unanswerable_phone.pdf",
+        "pages": [
+          "Shipping takes 3 business days.",
+          "Refunds are available within 14 days of purchase."
+        ]
+      }
+    ],
+    "expected_sources": [],
+    "expected_terms": [],
+    "answerable": false,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "unanswerable_weather",
+    "question": "今天天气怎么样？",
+    "documents": [
+      {
+        "id": "unanswerable_weather",
+        "filename": "unanswerable_weather.pdf",
+        "pages": [
+          "本手册介绍设备的使用说明。",
+          "请勿在潮湿环境中使用。"
+        ]
+      }
+    ],
+    "expected_sources": [],
+    "expected_terms": [],
+    "answerable": false,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "multi_doc_refund",
+    "question": "退款需要多少天？",
+    "documents": [
+      {
+        "id": "md_a",
+        "filename": "shipping.pdf",
+        "pages": [
+          "Shipping takes 3 business days."
+        ]
+      },
+      {
+        "id": "md_b",
+        "filename": "refund.pdf",
+        "pages": [
+          "Refunds are available within 14 days of purchase."
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "md_b",
+        "page": 1
+      }
+    ],
+    "expected_terms": [
+      [
+        "14"
+      ]
+    ],
+    "answerable": true,
+    "language": "zh",
+    "notes": "跨文档：答案只在第二份文档"
+  },
+  {
+    "id": "multi_doc_conflict",
+    "question": "退款期限是多少？",
+    "documents": [
+      {
+        "id": "mc_a",
+        "filename": "a.pdf",
+        "pages": [
+          "退款期限为签收后十四天。"
+        ]
+      },
+      {
+        "id": "mc_b",
+        "filename": "b.pdf",
+        "pages": [
+          "退款期限为签收后七天。"
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "mc_a",
+        "page": 1
+      },
+      {
+        "document_id": "mc_b",
+        "page": 1
+      }
+    ],
+    "expected_terms": [
+      [
+        "十四",
+        "14"
+      ],
+      [
+        "七",
+        "7"
+      ]
+    ],
+    "answerable": true,
+    "language": "zh",
+    "notes": "跨文档：两份文档给出不同期限"
+  },
+  {
+    "id": "cross_language_zh_en",
+    "question": "购买后多少天内可以退款？",
+    "documents": [
+      {
+        "id": "cross_language_zh_en",
+        "filename": "cross_language_zh_en.pdf",
+        "pages": [
+          "Refunds are available within 14 days of purchase."
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "cross_language_zh_en",
+        "page": 1
+      }
+    ],
+    "expected_terms": [
+      [
+        "14"
+      ]
+    ],
+    "answerable": true,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "distractor_heavy",
+    "question": "专业版最多支持多少台设备？",
+    "documents": [
+      {
+        "id": "distractor_heavy",
+        "filename": "distractor_heavy.pdf",
+        "pages": [
+          "本手册介绍设备的安装与使用。",
+          "标准版和专业版均提供一年保修。",
+          "设备需在干燥环境中使用。",
+          "标准版最多支持 3 台设备，专业版最多支持 5 台设备。",
+          "发票与配送说明按订单页面处理。"
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "distractor_heavy",
+        "page": 4
+      }
+    ],
+    "expected_terms": [
+      [
+        "5台",
+        "五台"
+      ]
+    ],
+    "answerable": true,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "no_evidence_price",
+    "question": "更换电池多少钱？",
+    "documents": [
+      {
+        "id": "no_evidence_price",
+        "filename": "no_evidence_price.pdf",
+        "pages": [
+          "本手册只介绍设备外观。",
+          "请勿自行拆机。"
+        ]
+      }
+    ],
+    "expected_sources": [],
+    "expected_terms": [],
+    "answerable": false,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "en_unanswerable",
+    "question": "What is the support phone number?",
+    "documents": [
+      {
+        "id": "en_unanswerable",
+        "filename": "en_unanswerable.pdf",
+        "pages": [
+          "Shipping takes 3 business days.",
+          "Refunds are available within 14 days of purchase."
+        ]
+      }
+    ],
+    "expected_sources": [],
+    "expected_terms": [],
+    "answerable": false,
+    "language": "en",
+    "notes": ""
+  },
+  {
+    "id": "zh_table_pro",
+    "question": "专业版多少钱？",
+    "documents": [
+      {
+        "id": "zh_table_pro",
+        "filename": "zh_table_pro.pdf",
+        "pages": [
+          "会员价格表：下表列出各版本月费。",
+          "基础版 29元。",
+          "专业版 59元。"
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "zh_table_pro",
+        "page": 3
+      }
+    ],
+    "expected_terms": [
+      [
+        "59"
+      ]
+    ],
+    "answerable": true,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "zh_table_enterprise",
+    "question": "企业版多少钱？",
+    "documents": [
+      {
+        "id": "zh_table_enterprise",
+        "filename": "zh_table_enterprise.pdf",
+        "pages": [
+          "产品价格表\n基础版 29元\n专业版 59元\n企业版 199元。"
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "zh_table_enterprise",
+        "page": 1
+      }
+    ],
+    "expected_terms": [
+      [
+        "199"
+      ]
+    ],
+    "answerable": true,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "zh_warranty_cross",
+    "question": "保修期内外更换电池分别多少钱？",
+    "documents": [
+      {
+        "id": "zh_warranty_cross",
+        "filename": "zh_warranty_cross.pdf",
+        "pages": [
+          "保修期内更换电池免费。",
+          "保修期外更换电池五十元。"
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "zh_warranty_cross",
+        "page": 1
+      },
+      {
+        "document_id": "zh_warranty_cross",
+        "page": 2
+      }
+    ],
+    "expected_terms": [
+      [
+        "免费"
+      ],
+      [
+        "五十",
+        "50"
+      ]
+    ],
+    "answerable": true,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "zh_conditional_price",
+    "question": "保修期外更换电池多少钱？",
+    "documents": [
+      {
+        "id": "zh_conditional_price",
+        "filename": "zh_conditional_price.pdf",
+        "pages": [
+          "保修期内更换电池免费。保修期外更换电池五十元。加急维修另外报价。"
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "zh_conditional_price",
+        "page": 1
+      }
+    ],
+    "expected_terms": [
+      [
+        "五十",
+        "50"
+      ]
+    ],
+    "answerable": true,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "zh_week_refund",
+    "question": "签收后多久可以退货？",
+    "documents": [
+      {
+        "id": "zh_week_refund",
+        "filename": "zh_week_refund.pdf",
+        "pages": [
+          "商品可在签收后七天内寄回。"
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "zh_week_refund",
+        "page": 1
+      }
+    ],
+    "expected_terms": [
+      [
+        "七",
+        "7"
+      ]
+    ],
+    "answerable": true,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "zh_index_vs_answer",
+    "question": "签收后几天内可以寄回？",
+    "documents": [
+      {
+        "id": "zh_index_vs_answer",
+        "filename": "zh_index_vs_answer.pdf",
+        "pages": [
+          "退货期限只是索引标题。",
+          "商品可在签收后七天内寄回。"
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "zh_index_vs_answer",
+        "page": 2
+      }
+    ],
+    "expected_terms": [
+      [
+        "七",
+        "7"
+      ]
+    ],
+    "answerable": true,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "en_week",
+    "question": "How many days do customers have to request a refund?",
+    "documents": [
+      {
+        "id": "en_week",
+        "filename": "en_week.pdf",
+        "pages": [
+          "Shipping takes 3 business days.",
+          "Refunds are available within two weeks of purchase."
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "en_week",
+        "page": 2
+      }
+    ],
+    "expected_terms": [
+      [
+        "14",
+        "两周",
+        "twoweeks"
+      ]
+    ],
+    "answerable": true,
+    "language": "en",
+    "notes": ""
+  },
+  {
+    "id": "zh_mixed_language",
+    "question": "购买后多少天内可以退款？",
+    "documents": [
+      {
+        "id": "zh_mixed_language",
+        "filename": "zh_mixed_language.pdf",
+        "pages": [
+          "Refunds are available within 14 days of purchase.",
+          "会员续费按年度收取，不支持按月付费。",
+          "Shipping takes 3 business days."
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "zh_mixed_language",
+        "page": 1
+      }
+    ],
+    "expected_terms": [
+      [
+        "14"
+      ]
+    ],
+    "answerable": true,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "two_column_interleaved",
+    "question": "商品签收后几天内可以寄回？",
+    "documents": [
+      {
+        "id": "two_column_interleaved",
+        "filename": "two_column_interleaved.pdf",
+        "pages": [
+          "退货政策说明： 发票说明： 商品可在签收后七天 订单完成后可在个人 内寄回，逾期不予受理。 中心申请电子发票， 寄回前请先联系客服 三个工作日内开具， 登记订单号，谢谢。 不提供纸质发票。"
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "two_column_interleaved",
+        "page": 1
+      }
+    ],
+    "expected_terms": [
+      [
+        "七天",
+        "7天"
+      ]
+    ],
+    "answerable": true,
+    "language": "zh",
+    "notes": ""
+  },
+  {
+    "id": "library_round_trip",
+    "question": "How many business days does shipping take?",
+    "documents": [
+      {
+        "id": "library_round_trip",
+        "filename": "library_round_trip.pdf",
+        "pages": [
+          "Shipping takes 3 business days.",
+          "Refunds are available within 14 days of purchase."
+        ]
+      }
+    ],
+    "expected_sources": [
+      {
+        "document_id": "library_round_trip",
+        "page": 1
+      }
+    ],
+    "expected_terms": [
+      [
+        "3businessdays",
+        "3个工作日",
+        "三个工作日"
+      ]
+    ],
+    "answerable": true,
+    "language": "en",
+    "notes": ""
+  }
+]

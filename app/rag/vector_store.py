@@ -106,12 +106,13 @@ def upsert_points(client, collection, points):
     client.upsert(collection_name=collection, points=points, wait=True)
 
 
-def search_dense(client, collection, vector, limit=30):
+def search_dense(client, collection, vector, limit=30, query_filter=None):
     response = client.query_points(
         collection_name=collection,
         query=vector,
         limit=limit,
         with_payload=True,
+        query_filter=query_filter,
     )
     return list(response.points)
 
