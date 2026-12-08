@@ -35,13 +35,15 @@
 
 本机 pip 索引**非常慢且不稳定**，且 DSH 代理环境下 `.venv` 的 `python.exe` 对 `os.mkdir(0o700)` 报 `PermissionError`（`tempfile.mkdtemp` 会重试上万次卡死）。
 
-- 已安装：原有 6 个运行依赖（`fastapi==0.165.0`、`httpx==0.29.0`、`PyMuPDF==2.2`、`python-multipart==0.0.34`、`starlette==1.10.0`、`uvicorn==0.54.0`），外加 `rank-bm25==0.2.2`。
-- **未完成**：`jieba==0.42.1`（PyPI 仅提供 19.2 MB 源码包，下载多次中断）与 `qdrant-client==1.20.0`。这两个包不参与当前 36 项回归和 `/health`，不影响 Stage 0 验收，但 Stage 1 前必须补装。
-- 补装命令（用系统 Python 的 pip 装入 venv，避开 venv python 的 0o700 问题）：
-
-```powershell
-D:\DevTools\Python313\python.exe -m pip --python .\.venv\Scripts\python.exe install "jieba==0.42.1" "qdrant-client==1.20.0" rank-bm25==0.2.2
-```
+- 已安装（全部完成）：
+  - 原有 6 个运行依赖：`fastapi==0.165.0`、`httpx==0.29.0`、`PyMuPDF==2.2`、`python-multipart==0.0.34`、`starlette==1.10.0`、`uvicorn==0.54.0`。
+  - RAG 新依赖：`rank-bm25==0.2.2`、`jieba==0.42.1`、`qdrant-client==1.20.0`，以及 `qdrant-client` 的运行依赖 `grpcio==1.86.0`、`portalocker==4.4.2`；另装了构建工具 `setuptools==84.2.1`、`wheel==0.48.0`。
+- 安装过程中的绕行（记录备查）：
+  - 直接 `pip install` 在 venv python 下会卡在 0o700 临时目录；最终用**系统 Python 的 pip `--python` 装入 venv**。
+  - PyPI 与镜像的大文件下载多次中断；改用**阿里云镜像**加可续传的 `curl`，先把 `jieba-0.42.1.tar.gz` 下到 `workspace_files/tools/`，再离线安装。
+  - jieba 只提供 sdist，且本机 `setup.py bdist_wheel` 因缺少 `distutils` 和写权限失败；最终**解包 sdist 里的 `jieba/` 包并补最小 dist-info**（`pip show`、`pip check`、`import` 均正常）。这个 dist-info 是脚本生成的，重新安装时以 `pip install -r requirements.txt` 为准。
+- 验证：`pip check` → `No broken requirements found.`；`QdrantClient(":memory:")` 创建集合成功；`import jieba`、`rank_bm25` 正常。
+- 说明：新 venv 的 site-packages 通过合并旧 venv 补齐，因此混入了少量与 SmartDocs 无关的包（如 `onnxruntime`、`pymupdf4llm`、`agent_detector` 等）。它们不被本项目导入，不影响运行；若要完全干净，可删除 `.venv` 后按 `requirements.txt` 重建。
 
 ### 环境问题（新工作区，2026-12-08）
 

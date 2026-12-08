@@ -35,6 +35,9 @@ run-tmp/
 # pip 在受限环境下会把临时目录落在当前工作目录（pip-unpack-* 等）
 /pip-*/
 
+# jieba 分词缓存在工作目录生成
+/jieba.cache
+
 # 操作系统产生的文件
 Thumbs.db
 desktop.ini
