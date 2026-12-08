@@ -51,6 +51,12 @@
 - `.venv` 的 `python.exe` 在 DSH job runner 下 `os.mkdir(0o700)` 失败；系统 Python（`D:\DevTools\Python313\python.exe`）正常。因此本轮回归用「系统 Python + `.venv` 的 site-packages」运行；普通终端直接用 `.venv` 不受影响。
 - DSH 下 pip 的临时目录会落在当前工作区根目录（`pip-*`），已在 `.gitignore` 忽略。
 
+### Qdrant 原生包（2026-12-08 下载完成）
+
+- 下载官方 GitHub Release v1.20.3 的 `qdrant-x86_64-pc-windows-msvc.zip` 到 `workspace_files/tools/qdrant/`，共 32,497,528 字节（约 31 MB），SHA-256 `209CCB4F18E78D3B04F8B180658A6B9977261F4745A0F2BAFC1425FE400C99B5`。
+- 解压得到 `qdrant.exe`（90,552,320 字节）；`qdrant.exe --version` 输出 `qdrant 1.20.3`，`--help` 正常退出。
+- 本轮只完成下载与校验，**尚未启动服务、未建集合**；启动脚本 `scripts/start_qdrant.ps1` 与数据目录留到 Stage 1。
+
 ## 交付状态快照（2026-12-07 19:45）
 
 - 代码：新增 `POST /library/query` 与工作台「全部文档」，工作区有未提交改动；本轮未执行 Git 提交。
