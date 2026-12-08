@@ -176,5 +176,20 @@ class HybridTests(unittest.TestCase):
         self.assertEqual(fused[0]["text"], "退货期限是签收后七天")
 
 
+class ApiV2Tests(unittest.IsolatedAsyncioTestCase):
+    async def test_v2_routes_are_registered(self):
+        from httpx import ASGITransport, AsyncClient
+
+        from main import app
+
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://testserver"
+        ) as client:
+            schema = (await client.get("/openapi.json")).json()
+        paths = set(schema["paths"])
+        self.assertIn("/v2/search", paths)
+        self.assertIn("/v2/answer", paths)
+
+
 if __name__ == "__main__":
     unittest.main()

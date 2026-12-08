@@ -17,6 +17,7 @@ import re
 import httpx
 
 from ..config import get_settings
+from .citation import drop_citations_without_answer_numbers
 
 INSUFFICIENT = "未能根据检索片段生成带页码的回答。"
 
@@ -227,6 +228,10 @@ async def generate_answer(question, matches, *, multi_document=False, settings=N
             raise
 
     answer, citations = _validate(reply, allowed_keys, multi_document)
+    if citations:
+        citations = drop_citations_without_answer_numbers(answer, citations, sources)
+    if not citations:
+        answer = INSUFFICIENT
     return {
         "answer": answer,
         "citations": citations,

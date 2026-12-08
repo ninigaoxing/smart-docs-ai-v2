@@ -18,6 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
 import document_store
+from app.api_v2 import router as v2_router
 from app.health import dependency_health
 from pdf_text import PDFPasswordRequired, PDFReadError, extract_pages
 
@@ -44,6 +45,7 @@ async def lifespan(application):
 app = FastAPI(title="SmartDocs AI", lifespan=lifespan)
 WEB_DIR = FilePath(__file__).resolve().parent / "web"
 app.mount("/assets", StaticFiles(directory=WEB_DIR), name="assets")
+app.include_router(v2_router)
 
 EMBEDDING_MODEL = "qwen3-embedding:0.6b"
 

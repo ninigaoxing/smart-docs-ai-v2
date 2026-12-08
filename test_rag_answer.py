@@ -128,6 +128,27 @@ class AnswerTests(unittest.IsolatedAsyncioTestCase):
                 client=client,
             )
 
+    async def test_irrelevant_page_is_dropped_by_number_check(self):
+        settings = settings_with_key()
+        client = FakeClient([model_reply("Refunds are available within 14 days.", [1, 2])])
+        result = await generate_answer(
+            "How long do refunds take?", EN_SOURCES, settings=settings, client=client
+        )
+        # 第 1 页只有 3 business days，与回答的 14 天对不上，应被剔除。
+        self.assertEqual(result["citations"], [2])
+
+    async def test_chinese_number_is_compared_across_forms(self):
+        settings = settings_with_key()
+        sources = [
+            {"page": 1, "text": "退货期限只是索引标题。"},
+            {"page": 2, "text": "商品可在签收后七天内寄回。"},
+        ]
+        client = FakeClient([model_reply("签收后 7 天内。", [1, 2])])
+        result = await generate_answer(
+            "退货期限是多少？", sources, settings=settings, client=client
+        )
+        self.assertEqual(result["citations"], [2])
+
     def test_response_format_limits_citations(self):
         schema = build_response_format([1, 2])
         items = schema["json_schema"]["schema"]["properties"]["citations"]["items"]

@@ -161,6 +161,15 @@
 
 - 本机没有 Docker / WSL / Podman，`Dockerfile` 与 `docker-compose.yml` **未实际构建启动**，只做了静态编写；需要在有 Docker 的机器上验证一次。
 
+## 补充：v2 API 与引用数字核对（2026-12-08）
+
+- `app/api_v2.py`：新增 `POST /v2/search` 与 `POST /v2/answer`，把混合检索（BM25 + dense + RRF + 重排）和主问答接成 HTTP 接口；旧接口不变，`/openapi.json` 现在多出这两条路径。
+- `app/rag/citation.py`：把旧版「引用数字核对」移植成独立模块，新问答链路在返回前剔除与回答数字对不上的引用页（所有页都对不上时保留原引用，避免误删）。
+- 验证：
+  - 全套 **59 项**测试通过（旧 36 + 检索 14 + 问答 9）。
+  - 真实库（`workspace_files/tmp/rag-demo.sqlite3` + Qdrant）调用 `/v2/search` 与 `/v2/answer` 均返回 200；`/v2/answer` 返回 `model_used`、`fallback_used`、`sources`。
+  - 观察：本机 1.5B 作答的引用页仍会波动（同一问题有时只引错误页），数字核对只在「至少有一页对得上」时删除，属保守设计。
+
 ## 交付状态快照（2026-12-07 19:45）
 
 - 代码：新增 `POST /library/query` 与工作台「全部文档」，工作区有未提交改动；本轮未执行 Git 提交。
