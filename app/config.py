@@ -10,7 +10,7 @@
 """
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -74,7 +74,11 @@ class Settings:
     qdrant_alias: str = "smartdocs_chunks"
 
     # ---- DeepSeek 主问答（可选，密钥只从环境变量读取）----
+    deepseek_url: str = "https://api.deepseek.com/v1/chat/completions"
     deepseek_model: str = "deepseek-flash"
+    deepseek_api_key: str = field(default="", repr=False)
+    answer_max_tokens: int = 2048
+    answer_timeout: float = 60.0
 
     # ---- 检索与重排开关 ----
     retrieval_mode: str = "legacy"  # legacy | dense | bm25 | hybrid
@@ -98,7 +102,13 @@ def get_settings() -> Settings:
         qdrant_url=_env("SMARTDOCS_QDRANT_URL", "http://127.0.0.1:6333"),
         qdrant_collection=_env("SMARTDOCS_QDRANT_COLLECTION", "smartdocs_chunks_v1"),
         qdrant_alias=_env("SMARTDOCS_QDRANT_ALIAS", "smartdocs_chunks"),
+        deepseek_url=_env(
+            "SMARTDOCS_DEEPSEEK_URL", "https://api.deepseek.com/v1/chat/completions"
+        ),
         deepseek_model=_env("SMARTDOCS_DEEPSEEK_MODEL", "deepseek-flash"),
+        deepseek_api_key=_env("DEEPSEEK_API_KEY", ""),
+        answer_max_tokens=_env_int("SMARTDOCS_ANSWER_MAX_TOKENS", 2048),
+        answer_timeout=_env_float("SMARTDOCS_ANSWER_TIMEOUT", 60.0),
         retrieval_mode=_env("SMARTDOCS_RETRIEVAL_MODE", "legacy"),
         rerank_mode=_env("SMARTDOCS_RERANK_MODE", "llm"),
         database_path=_env("SMARTDOCS_DATABASE_PATH", ""),

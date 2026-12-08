@@ -89,6 +89,36 @@
 - hybrid 仍可能把「索引标题页」排在答案页前面（BM25 字面命中），排序优化留给 Stage 2/3 用 rerank 与评估驱动。
 - Qdrant 服务由后台任务启动，会话结束后可能退出；需要时重新运行 `scripts/start_qdrant.cmd`。
 
+## Stage 2 模型层（2026-12-08）
+
+### 已实现
+
+- `app/config.py`：新增 DeepSeek 配置（`deepseek_url` / `deepseek_model` / `deepseek_api_key`，密钥字段 `repr=False` 不会打印）、`answer_max_tokens`（默认 2048）、`answer_timeout`（默认 60 秒）。
+- `app/rag/answer.py`：新问答链路
+  - DeepSeek 主问答（`https://api.deepseek.com/v1/chat/completions`），保留 JSON Schema 约束（引用只能来自本次来源）。
+  - 可重试错误（超时 / 5xx / 429 / 401 / 403 / 空 content）再试 1 次；仍失败降级到本机 Ollama `qwen2.5:1.5b`。
+  - 返回 `model_used`、`fallback_used`，便于观测与评估。
+  - 引用类型/范围校验；`Insufficient evidence` 统一转为空引用。
+- `scripts/run_dev.ps1`：从 `%USERPROFILE%\.dsh\.credentials.yaml` 读取 `DEEPSEEK_API_KEY` 并导出到当前会话（需点源；不回显）。
+- `scripts/verify_answer.py`：四条路径的真实 HTTP 验收脚本。
+- `test_rag_answer.py`：7 项单测（假客户端），覆盖主模型成功、500 重试后降级、400 直接降级、无密钥直连 Ollama、无依据、越界引用拒绝、schema 枚举限制。
+
+### 实际验证结果（真实 HTTP）
+
+- 英文「How long do refunds take?」：`model_used=deepseek-flash`，回答 “Refunds are available within 14 days of purchase.”，引用 `[2]`。
+- 中文「退货期限是多少？」：`model_used=deepseek-flash`，回答「签收后七天内。」，引用 `[2]`。
+- 无依据「客服电话是多少？」：`model_used=deepseek-flash`，空引用（`citations=[]`）。
+- 降级：故意用无效密钥触发 DeepSeek 401 → 重试 → `model_used=qwen2.5:1.5b`、`fallback_used=True`，回答 14 days。
+- 四条路径 **4/4 通过**（`scripts/verify_answer.py` 退出码 0）。
+- 回归：`test_document_qa` 36 项 + `test_rag_retrieval` 13 项 + `test_rag_answer` 7 项，共 **56 项全部通过**（17.9 秒）。
+
+### 说明与待办
+
+- 提示词调整过一次：DeepSeek 的 reasoning 曾把「how long refunds take」理解成处理时长并判为无依据；改成“来源包含相关时长/价格/条件即作答”后稳定通过。
+- 新链路暂时没有复用旧版「引用数字核对」；降级到 Ollama 时会多引用无关页（本例 `[1, 2]`）。这项留给 Stage 3 评估驱动补齐。
+- bge-m3 仍未拉取；嵌入仍用 `qwen3-embedding:0.6b` 代替。
+- 本轮（2026-12-08）曾把 DeepSeek 密钥打印到会话输出，建议学习者在 DeepSeek 后台轮换密钥并同步更新本机凭据文件。
+
 ## 交付状态快照（2026-12-07 19:45）
 
 - 代码：新增 `POST /library/query` 与工作台「全部文档」，工作区有未提交改动；本轮未执行 Git 提交。
