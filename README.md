@@ -102,13 +102,13 @@ docker compose up --build
 | hybrid（RRF） | 1.000 | 1.000 | 0.986 | 0.989 |
 | hybrid+rerank（1.5B） | 1.000 | 1.000 | 0.933 | 0.952 |
 
-答案指标：citation precision 0.938、recall 0.943、exact-match 0.857、answer term pass 0.829、abstention accuracy 0.667、P95 延迟 1.34 s。
+答案指标：citation precision 0.919、recall 0.943、exact-match 0.829、answer term pass 0.829、abstention accuracy 0.778、P95 延迟 1.047 s。
 
 ### 限制与成本
 
 - 本机网络较慢，bge-m3（约 1.1 GB）尚未拉取；评测用 `qwen3-embedding:0.6b` 代替，换成 bge-m3 后需要重新 reindex。
 - 重排目前接 1.5B 本地模型，MRR（0.933）仍低于纯 hybrid（0.986）；配置 DeepSeek 后可用 `--answers` 重跑对比。
-- 引用数字核对把 citation exact-match 提到 0.857；剩余弱项是弃答准确率 0.667。
+- 引用数字核对 + 价格/送达守卫把 citation exact-match 提到 0.829、弃答准确率 0.778；剩余 2 个不可回答用例（主板/加急报价）仍会被 1.5B 误答。
 - DeepSeek 只用于主问答/重排，费用低；Qdrant 与 Ollama 本地免费。密钥只从环境变量读取，`.env` 已在 `.gitignore`。
 
 ## 本机启动

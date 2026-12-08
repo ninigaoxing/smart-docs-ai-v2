@@ -138,7 +138,7 @@
 | hybrid（RRF） | 1.000 | 1.000 | 0.986 | 0.989 |
 | hybrid+rerank（1.5B） | 1.000 | 1.000 | 0.933 | 0.952 |
 
-- 答案指标（引用数字核对生效后）：citation precision 0.938、recall 0.943、exact-match 0.857、answer term pass 0.829、abstention accuracy 0.667、错误数 0、P95 延迟 1.34 秒、平均 1.057 秒。
+- 答案指标（引用数字核对 + 价格/送达守卫）：citation precision 0.919、recall 0.943、exact-match 0.829、answer term pass 0.829、abstention accuracy 0.778、错误数 0、P95 延迟 1.047 秒、平均 0.873 秒。
 - 嵌入 `qwen3-embedding:0.6b`（bge-m3 未拉取），重排与作答用本机 `qwen2.5:1.5b`。
 
 ### 发现
@@ -146,7 +146,8 @@
 - 本评测集的文档都很短，dense/hybrid 的 Recall 都是 1.0，区分度主要看 MRR/nDCG。
 - BM25 只有 0.171：多数用例的中文问句与原文用词不同，纯词面匹配覆盖有限。
 - 1.5B 本地重排把 MRR 从 0.986 拉到 0.933，小模型重排仍不可靠；配置 DeepSeek 后应重跑。
-- 引用数字核对把 citation exact-match 从 0.429 提到 0.857；剩余弱项是弃答准确率 0.667。
+- 引用数字核对把 citation exact-match 从 0.429 提到 0.829；价格/送达守卫生效后弃答准确率回到 0.778。
+- 仍有 2 个不可回答用例（主板/加急报价）被 1.5B 误答，属小模型推理局限，换 DeepSeek 后应重测。
 
 ## Stage 4 部署与文档（2026-12-08）
 
@@ -165,6 +166,7 @@
 
 - `app/api_v2.py`：新增 `POST /v2/search` 与 `POST /v2/answer`，把混合检索（BM25 + dense + RRF + 重排）和主问答接成 HTTP 接口；旧接口不变，`/openapi.json` 现在多出这两条路径。
 - `app/rag/citation.py`：把旧版「引用数字核对」移植成独立模块，新问答链路在返回前剔除与回答数字对不上的引用页（所有页都对不上时保留原引用，避免误删）。
+- `app/rag/guards.py`：移植旧版价格/送达证据守卫与价格提示（问价格但片段无金额、问送达但只有发货信息时直接弃答）。
 - 验证：
   - 全套 **59 项**测试通过（旧 36 + 检索 14 + 问答 9）。
   - 真实库（`workspace_files/tmp/rag-demo.sqlite3` + Qdrant）调用 `/v2/search` 与 `/v2/answer` 均返回 200；`/v2/answer` 返回 `model_used`、`fallback_used`、`sources`。

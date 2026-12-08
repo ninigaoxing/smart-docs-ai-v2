@@ -8,6 +8,7 @@ import httpx
 
 from app.config import get_settings
 from app.rag.answer import INSUFFICIENT, build_response_format, generate_answer
+from app.rag.guards import lacks_arrival_evidence, lacks_price_evidence
 
 
 class FakeResponse:
@@ -54,6 +55,24 @@ EN_SOURCES = [
 
 def settings_with_key():
     return dataclasses.replace(get_settings(), deepseek_api_key="sk-test")
+
+
+class GuardTests(unittest.TestCase):
+    def test_price_question_without_amount_abstains(self):
+        matches = [{"page": 1, "text": "更换主板以订单页面为准。"}]
+        self.assertTrue(lacks_price_evidence("更换主板多少钱？", matches))
+
+    def test_price_question_with_amount_passes(self):
+        matches = [{"page": 1, "text": "更换电池五十元。"}]
+        self.assertFalse(lacks_price_evidence("更换电池多少钱？", matches))
+
+    def test_arrival_question_with_dispatch_only_abstains(self):
+        matches = [{"page": 1, "text": "常规订单在付款后三个工作日内寄出。"}]
+        self.assertTrue(lacks_arrival_evidence("订单最快什么时候送到？", matches))
+
+    def test_arrival_question_with_arrival_passes(self):
+        matches = [{"page": 1, "text": "订单三个工作日内送达。"}]
+        self.assertFalse(lacks_arrival_evidence("订单最快什么时候送到？", matches))
 
 
 class AnswerTests(unittest.IsolatedAsyncioTestCase):

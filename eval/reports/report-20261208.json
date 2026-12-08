@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08 21:41:09",
+  "generated_at": "2026-12-08 21:44:54",
   "case_count": 44,
   "answerable_count": 35,
   "embedding_model": "qwen3-embedding:0.6b",
@@ -1230,13 +1230,13 @@
   "answers": {
     "answerable_cases": 35,
     "unanswerable_cases": 9,
-    "citation_precision": 0.9380952380952382,
+    "citation_precision": 0.919047619047619,
     "citation_recall": 0.9428571428571428,
-    "citation_exact_match": 0.8571428571428571,
+    "citation_exact_match": 0.8285714285714286,
     "answer_term_pass": 0.8285714285714286,
-    "abstention_accuracy": 0.6666666666666666,
+    "abstention_accuracy": 0.7777777777777778,
     "errors": 0,
-    "latency_p95_s": 1.34,
-    "latency_mean_s": 1.057
+    "latency_p95_s": 1.047,
+    "latency_mean_s": 0.873
   }
 }
