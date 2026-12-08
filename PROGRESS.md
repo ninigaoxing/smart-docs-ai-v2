@@ -57,6 +57,38 @@
 - 解压得到 `qdrant.exe`（90,552,320 字节）；`qdrant.exe --version` 输出 `qdrant 1.20.3`，`--help` 正常退出。
 - 本轮只完成下载与校验，**尚未启动服务、未建集合**；启动脚本 `scripts/start_qdrant.ps1` 与数据目录留到 Stage 1。
 
+## Stage 1 检索层（2026-12-08）
+
+### 已实现
+
+- `app/rag/chunking.py`：按页切片（500/80），`chunk_index` 全文递增，`chunk_digest` 供幂等 id。
+- `app/rag/embedding.py`：Ollama 批量嵌入 + 维度校验；查询带旧版检索说明前缀（`embed_query`），片段保持原文。
+- `app/rag/vector_store.py`：Qdrant 客户端（服务端 / `:memory:` / 本地路径）、建集合（1024 维 Cosine）、alias、幂等 upsert（uuid5）、密集检索。
+- `app/rag/bm25.py`：jieba 分词 + `rank_bm25`，统一 casefold，jieba 不可用时回退字符 bigram。
+- `app/rag/hybrid.py`：RRF 融合（k=60），dense 与 bm25 用同一个 point id 合并。
+- `app/rag/rerank.py`：可插拔 `none / llm / cross-encoder`；Stage 1 只保证 `none`，`llm` 安全直通（Stage 2 接入 DeepSeek）。
+- `scripts/start_qdrant.ps1` 与 `scripts/start_qdrant.cmd`：启动 Qdrant，数据目录 `workspace_files/data/qdrant`，工作目录固定在数据目录。`.ps1` 会被 Windows 执行策略拦截，推荐用 `.cmd`。
+- `scripts/reindex.py`：SQLite → 切片 → 嵌入 → upsert，`--prune` 可选。
+- `scripts/compare_retrieval.py`：一次打印 legacy / dense / bm25 / hybrid 的结果与耗时。
+- `test_rag_retrieval.py`：13 项测试，使用 Qdrant `:memory:` 与确定性向量，不依赖服务端和 Ollama。
+
+### 实际验证结果
+
+- Qdrant 1.20.3 启动成功：`smartdocs_chunks_v1`（1024 维 Cosine），alias `smartdocs_chunks` 已确认，4 个点，状态 green。
+- reindex：用临时库 `workspace_files/tmp/rag-demo.sqlite3`（两份演示 PDF）写入 4 个片段；重复执行后仍为 4 个点（幂等）。
+- 四模式对比（嵌入用已安装的 `qwen3-embedding:0.6b` 代替尚未拉取的 bge-m3）：
+  - 中文「退货期限是多少？」：legacy 无结果；dense 答案页 p2 第 1（0.7161）；bm25 只命中索引页 p1；hybrid 中 p1 第 1、p2 第 2。
+  - 英文「How long do refunds take?」：dense 退款页 p2 第 1（0.748）；bm25 修正大小写后命中 p2；hybrid p2 第 1。
+- 回归：旧 36 项全部通过（18.1 秒）；新增检索测试 13 项全部通过。
+- `/health` 现在返回 `status: ok`，`qdrant.ok=true`（collection_count=1）。
+
+### 说明与待办
+
+- bge-m3 尚未拉取（网络原因），本轮用 `qwen3-embedding:0.6b` 验证；拉起 bge-m3 后需要重新 reindex，因为向量空间会变。
+- `rerank=llm` 目前为安全直通，Stage 2 接入 DeepSeek 后实现；`cross-encoder` 未实现。
+- hybrid 仍可能把「索引标题页」排在答案页前面（BM25 字面命中），排序优化留给 Stage 2/3 用 rerank 与评估驱动。
+- Qdrant 服务由后台任务启动，会话结束后可能退出；需要时重新运行 `scripts/start_qdrant.cmd`。
+
 ## 交付状态快照（2026-12-07 19:45）
 
 - 代码：新增 `POST /library/query` 与工作台「全部文档」，工作区有未提交改动；本轮未执行 Git 提交。

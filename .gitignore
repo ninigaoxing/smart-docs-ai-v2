@@ -38,6 +38,9 @@ run-tmp/
 # jieba 分词缓存在工作目录生成
 /jieba.cache
 
+# Qdrant 首次启动会在工作目录生成初始化标记
+/.qdrant-initialized
+
 # 操作系统产生的文件
 Thumbs.db
 desktop.ini
