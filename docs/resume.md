@@ -13,9 +13,9 @@
 
 ## 量化指标（2026-12-08，44 例评测集）
 
-- 检索：hybrid Recall@5 1.000、MRR 0.986、nDCG@5 0.989；旧版字符二元组基线 Recall@5 0.829、MRR 0.814。
-- 答案：citation recall 0.943、precision 0.919、exact-match 0.829、answer term pass 0.829、abstention 0.778。
-- 性能：问答 P95 1.047 秒、平均 0.873 秒（本机 1.5B 模型 + 本地检索）。
+- 检索：hybrid Recall@5 1.000、MRR 0.971、nDCG@5 0.979；旧版字符二元组基线 Recall@5 0.829、MRR 0.814。
+- 答案：citation recall 0.943、precision 0.938、exact-match 0.857、answer term pass 0.829、abstention 0.778。
+- 性能：问答 P95 1.073 秒、平均 0.873 秒（本机 1.5B 模型 + 本地检索）。
 - 测试：63 项自动化测试全部通过；幂等 reindex 重复执行后点位数不变。
 
 ## 技术栈

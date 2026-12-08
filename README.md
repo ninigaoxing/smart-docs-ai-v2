@@ -92,23 +92,23 @@ docker compose up --build
 
 ### 评测指标（2026-12-08，44 例）
 
-完整报告见 `eval/reports/report-20261208.md`。嵌入用 `qwen3-embedding:0.6b`（bge-m3 未拉取时的替代），重排与作答用本机 `qwen2.5:1.5b`。
+完整报告见 `eval/reports/report-20261208.md`。嵌入用 `bge-m3`（1024 维），重排与作答用本机 `qwen2.5:1.5b`。
 
 | 模式 | Recall@5 | Recall@10 | MRR | nDCG@5 |
 | --- | ---: | ---: | ---: | ---: |
 | legacy（字符二元组） | 0.829 | 0.829 | 0.814 | 0.818 |
-| dense（Qdrant） | 1.000 | 1.000 | 0.986 | 0.987 |
+| dense（Qdrant） | 1.000 | 1.000 | 0.971 | 0.979 |
 | bm25（jieba） | 0.171 | 0.171 | 0.171 | 0.171 |
-| hybrid（RRF） | 1.000 | 1.000 | 0.986 | 0.989 |
-| hybrid+rerank（1.5B） | 1.000 | 1.000 | 0.933 | 0.952 |
+| hybrid（RRF） | 1.000 | 1.000 | 0.971 | 0.979 |
+| hybrid+rerank（1.5B） | 1.000 | 1.000 | 0.898 | 0.925 |
 
-答案指标：citation precision 0.919、recall 0.943、exact-match 0.829、answer term pass 0.829、abstention accuracy 0.778、P95 延迟 1.047 s。
+答案指标：citation precision 0.938、recall 0.943、exact-match 0.857、answer term pass 0.829、abstention accuracy 0.778、P95 延迟 1.073 s。
 
 ### 限制与成本
 
-- 本机网络较慢，bge-m3（约 1.1 GB）尚未拉取；评测用 `qwen3-embedding:0.6b` 代替，换成 bge-m3 后需要重新 reindex。
-- 重排目前接 1.5B 本地模型，MRR（0.933）仍低于纯 hybrid（0.986）；配置 DeepSeek 后可用 `--answers` 重跑对比。
-- 引用数字核对 + 价格/送达守卫把 citation exact-match 提到 0.829、弃答准确率 0.778；剩余 2 个不可回答用例（主板/加急报价）仍会被 1.5B 误答。
+- `bge-m3` 已拉取（约 1.2 GB，1024 维），嵌入已切到 bge-m3；换嵌入模型后必须重新 reindex，旧向量不能混用。
+- 在本评测集上 bge-m3 的 dense/hybrid MRR（0.971）略低于 `qwen3-embedding:0.6b`（0.986），差异来自小样本；重排接 1.5B 后 MRR 降到 0.898，配置 DeepSeek 后应用 `--answers` 重跑对比。
+- 引用数字核对 + 价格/送达守卫把 citation exact-match 提到 0.857、弃答准确率 0.778；剩余 2 个不可回答用例（主板/加急报价）仍会被 1.5B 误答。
 - DeepSeek 只用于主问答/重排，费用低；Qdrant 与 Ollama 本地免费。密钥只从环境变量读取，`.env` 已在 `.gitignore`。
 
 ## 本机启动

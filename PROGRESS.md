@@ -116,7 +116,7 @@
 
 - 提示词调整过一次：DeepSeek 的 reasoning 曾把「how long refunds take」理解成处理时长并判为无依据；改成“来源包含相关时长/价格/条件即作答”后稳定通过。
 - 新链路暂时没有复用旧版「引用数字核对」；降级到 Ollama 时会多引用无关页（本例 `[1, 2]`）。这项留给 Stage 3 评估驱动补齐。
-- bge-m3 仍未拉取；嵌入仍用 `qwen3-embedding:0.6b` 代替。
+- bge-m3 已于 2026-12-08 拉取成功（约 1.2 GB，embedding length 1024）；`SMARTDOCS_EMBEDDING_MODEL` 默认值就是 bge-m3，旧索引需要重新 reindex。
 - 本轮（2026-12-08）曾把 DeepSeek 密钥打印到会话输出，建议学习者在 DeepSeek 后台轮换密钥并同步更新本机凭据文件。
 
 ## Stage 3 评估层（2026-12-08）
@@ -133,20 +133,21 @@
 | 模式 | Recall@5 | Recall@10 | MRR | nDCG@5 |
 | --- | ---: | ---: | ---: | ---: |
 | legacy（字符二元组） | 0.829 | 0.829 | 0.814 | 0.818 |
-| dense（Qdrant） | 1.000 | 1.000 | 0.986 | 0.987 |
+| dense（Qdrant） | 1.000 | 1.000 | 0.971 | 0.979 |
 | bm25（jieba） | 0.171 | 0.171 | 0.171 | 0.171 |
-| hybrid（RRF） | 1.000 | 1.000 | 0.986 | 0.989 |
-| hybrid+rerank（1.5B） | 1.000 | 1.000 | 0.933 | 0.952 |
+| hybrid（RRF） | 1.000 | 1.000 | 0.971 | 0.979 |
+| hybrid+rerank（1.5B） | 1.000 | 1.000 | 0.898 | 0.925 |
 
-- 答案指标（引用数字核对 + 价格/送达守卫）：citation precision 0.919、recall 0.943、exact-match 0.829、answer term pass 0.829、abstention accuracy 0.778、错误数 0、P95 延迟 1.047 秒、平均 0.873 秒。
-- 嵌入 `qwen3-embedding:0.6b`（bge-m3 未拉取），重排与作答用本机 `qwen2.5:1.5b`。
+- 答案指标（引用数字核对 + 价格/送达守卫）：citation precision 0.938、recall 0.943、exact-match 0.857、answer term pass 0.829、abstention accuracy 0.778、错误数 0、P95 延迟 1.073 秒、平均 0.873 秒。
+- 嵌入 `bge-m3`（1024 维），重排与作答用本机 `qwen2.5:1.5b`。
 
 ### 发现
 
 - 本评测集的文档都很短，dense/hybrid 的 Recall 都是 1.0，区分度主要看 MRR/nDCG。
 - BM25 只有 0.171：多数用例的中文问句与原文用词不同，纯词面匹配覆盖有限。
-- 1.5B 本地重排把 MRR 从 0.986 拉到 0.933，小模型重排仍不可靠；配置 DeepSeek 后应重跑。
-- 引用数字核对把 citation exact-match 从 0.429 提到 0.829；价格/送达守卫生效后弃答准确率回到 0.778。
+- bge-m3 的 dense/hybrid MRR（0.971）略低于 `qwen3-embedding:0.6b`（0.986），差异来自 44 例小样本，不能据此断定模型优劣。
+- 1.5B 本地重排把 MRR 从 0.971 拉到 0.898，小模型重排仍不可靠；配置 DeepSeek 后应重跑。
+- 引用数字核对把 citation exact-match 从 0.429 提到 0.857；价格/送达守卫生效后弃答准确率回到 0.778。
 - 仍有 2 个不可回答用例（主板/加急报价）被 1.5B 误答，属小模型推理局限，换 DeepSeek 后应重测。
 
 ## Stage 4 部署与文档（2026-12-08）

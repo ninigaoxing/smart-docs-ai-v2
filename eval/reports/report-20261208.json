@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-08 21:44:54",
+  "generated_at": "2026-12-08 21:56:47",
   "case_count": 44,
   "answerable_count": 35,
-  "embedding_model": "qwen3-embedding:0.6b",
+  "embedding_model": "bge-m3",
   "answer_model": "qwen2.5:1.5b",
   "rerank_mode": "llm",
   "retrieval": {
@@ -17,8 +17,8 @@
       "cases": 35,
       "recall@5": 1.0,
       "recall@10": 1.0,
-      "mrr": 0.9857142857142858,
-      "ndcg@5": 0.9871614440777041
+      "mrr": 0.9714285714285714,
+      "ndcg@5": 0.9789102716326548
     },
     "bm25": {
       "cases": 35,
@@ -31,15 +31,15 @@
       "cases": 35,
       "recall@5": 1.0,
       "recall@10": 1.0,
-      "mrr": 0.9857142857142858,
-      "ndcg@5": 0.9894551358163274
+      "mrr": 0.9714285714285714,
+      "ndcg@5": 0.9789102716326548
     },
     "hybrid_rerank": {
       "cases": 35,
       "recall@5": 1.0,
       "recall@10": 1.0,
-      "mrr": 0.9333333333333332,
-      "ndcg@5": 0.9521244616339638
+      "mrr": 0.8976190476190476,
+      "ndcg@5": 0.925313213395245
     }
   },
   "per_case": [
@@ -554,8 +554,8 @@
       "hybrid_rerank": {
         "recall@5": 1.0,
         "recall@10": 1.0,
-        "mrr": 1.0,
-        "ndcg@5": 1.0
+        "mrr": 0.5,
+        "ndcg@5": 0.6309297535714575
       }
     },
     {
@@ -601,7 +601,7 @@
         "recall@5": 1.0,
         "recall@10": 1.0,
         "mrr": 1.0,
-        "ndcg@5": 0.9197207891481876
+        "ndcg@5": 1.0
       },
       "bm25": {
         "recall@5": 1.0,
@@ -728,8 +728,8 @@
       "dense": {
         "recall@5": 1.0,
         "recall@10": 1.0,
-        "mrr": 1.0,
-        "ndcg@5": 1.0
+        "mrr": 0.5,
+        "ndcg@5": 0.6309297535714575
       },
       "bm25": {
         "recall@5": 0.0,
@@ -740,8 +740,8 @@
       "hybrid": {
         "recall@5": 1.0,
         "recall@10": 1.0,
-        "mrr": 1.0,
-        "ndcg@5": 1.0
+        "mrr": 0.5,
+        "ndcg@5": 0.6309297535714575
       },
       "hybrid_rerank": {
         "recall@5": 1.0,
@@ -888,8 +888,8 @@
       "hybrid_rerank": {
         "recall@5": 1.0,
         "recall@10": 1.0,
-        "mrr": 1.0,
-        "ndcg@5": 1.0
+        "mrr": 0.25,
+        "ndcg@5": 0.43067655807339306
       }
     },
     {
@@ -1230,13 +1230,13 @@
   "answers": {
     "answerable_cases": 35,
     "unanswerable_cases": 9,
-    "citation_precision": 0.919047619047619,
+    "citation_precision": 0.9380952380952382,
     "citation_recall": 0.9428571428571428,
-    "citation_exact_match": 0.8285714285714286,
+    "citation_exact_match": 0.8571428571428571,
     "answer_term_pass": 0.8285714285714286,
     "abstention_accuracy": 0.7777777777777778,
     "errors": 0,
-    "latency_p95_s": 1.047,
+    "latency_p95_s": 1.073,
     "latency_mean_s": 0.873
   }
 }
