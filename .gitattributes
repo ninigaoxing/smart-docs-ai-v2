@@ -1,0 +1,9 @@
+# 统一换行符：文本文件入库时按 LF 存储，Windows 批处理按 CRLF 检出
+* text=auto eol=lf
+
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# PDF 和模型文件按二进制处理，不做换行转换
+*.pdf binary
+*.gguf binary

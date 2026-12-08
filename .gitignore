@@ -1,0 +1,41 @@
+# Python 虚拟环境
+.venv/
+
+# Python 缓存文件
+__pycache__/
+*.pyc
+
+# 环境变量与敏感信息（.env.example 是示例模板，需要入库）
+.env
+.env.*
+!.env.example
+
+# IDE 配置
+.vscode/
+.idea/
+
+# 本地临时文件、生成产物和工具包
+/workspace_files/
+
+# 权限排查的本地备份和临时验证目录
+acl-backup-*.json
+run-tmp/
+
+# 模型文件和本地数据库：即使被放到其他目录也不进仓库
+*.gguf
+*.sqlite3
+*.sqlite3-journal
+*.log
+
+# 工具缓存
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# pip 在受限环境下会把临时目录落在当前工作目录（pip-unpack-* 等）
+/pip-*/
+
+# 操作系统产生的文件
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,12 @@
+# 直接运行依赖，已在 Python 3.13.9 完整安装验证
+fastapi==0.165.0
+httpx==0.29.0
+PyMuPDF==2.2
+python-multipart==0.0.34
+starlette==1.10.0
+uvicorn==0.54.0
+
+# RAG 检索层依赖（Stage 0 安装，Stage 1 起使用）
+qdrant-client==1.20.0
+rank-bm25==0.2.2
+jieba==0.42.1

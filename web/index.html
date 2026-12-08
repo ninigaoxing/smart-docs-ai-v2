@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在本机上传 PDF、提问并核对原文页码。">
+  <title>SmartDocs AI · 文档问答</title>
+  <link rel="stylesheet" href="/assets/workspace.css">
+  <script defer src="/assets/workspace.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="/app"><span class="brand-mark" aria-hidden="true"></span>SmartDocs AI</a>
+    <a class="api-link" href="/docs">API 文档</a>
+  </header>
+
+  <main class="layout">
+    <aside class="library panel" aria-labelledby="library-heading">
+      <div class="section-heading">
+        <h2 id="library-heading">文档库</h2>
+        <div class="library-heading-actions">
+          <span id="document-count" class="document-count"></span>
+          <button id="refresh-library" class="refresh-library" type="button">刷新</button>
+        </div>
+      </div>
+      <form id="upload-form">
+        <label class="upload-target" for="pdf-file">
+          <input id="pdf-file" name="file" type="file" accept=".pdf,application/pdf">
+          <span id="file-label">选择 PDF</span>
+          <small>文本型 PDF · 最大 10 MiB</small>
+        </label>
+        <button class="button secondary" id="upload-button" type="submit" disabled>上传并保存</button>
+      </form>
+      <p id="library-status" class="status" role="status" hidden></p>
+      <label id="document-filter-field" class="document-filter" for="document-filter" hidden>
+        按文件名筛选
+        <input id="document-filter" type="search" placeholder="输入文件名" aria-controls="document-list">
+      </label>
+      <div id="document-list" class="document-list" aria-label="已保存文档"></div>
+      <button id="delete-button" class="delete-button" type="button" hidden>删除所选文档</button>
+    </aside>
+
+    <section class="workspace" aria-labelledby="workspace-heading">
+      <div class="workspace-heading">
+        <h1 id="workspace-heading">文档问答</h1>
+        <p id="active-document" class="muted">上传或选择文档后开始提问。</p>
+      </div>
+
+      <form id="question-form" class="panel question-panel">
+        <label class="field-label" for="question">你的问题</label>
+        <textarea id="question" name="question" rows="3" required placeholder="例如：退货期限是多少？"></textarea>
+        <details class="search-options">
+          <summary>检索设置</summary>
+          <div class="search-settings">
+            <label>关键词（可选）
+              <input id="query" name="query" placeholder="留空时使用问题检索">
+            </label>
+            <label>检索模式
+              <select id="search-mode">
+                <option value="semantic">语义检索</option>
+                <option value="keyword">关键词检索</option>
+                <option value="character">字符相似度</option>
+              </select>
+            </label>
+          </div>
+        </details>
+        <div class="question-footer">
+          <p id="question-status" class="status" role="status"></p>
+          <button id="ask-button" class="button primary" type="submit" aria-keyshortcuts="Control+Enter" title="Ctrl+Enter 提问" disabled>提问</button>
+        </div>
+      </form>
+
+      <section class="panel result-panel" id="result-panel" aria-labelledby="result-heading" hidden>
+        <div class="section-heading">
+          <h2 id="result-heading">回答</h2>
+          <div class="result-actions">
+            <div id="citations" class="citations" aria-label="引用页码"></div>
+            <button id="copy-answer" class="copy-answer" type="button">复制答案</button>
+          </div>
+        </div>
+        <p>问题：<span id="answered-question"></span></p>
+        <p id="answer" class="answer"></p>
+        <p id="copy-status" class="status copy-status" role="status" hidden></p>
+        <section class="sources" id="source-section" aria-labelledby="sources-heading">
+          <h3 id="sources-heading">检索片段</h3>
+          <div id="sources"></div>
+        </section>
+        <section class="sources" id="cited-page-section" aria-labelledby="cited-page-heading">
+          <h3 id="cited-page-heading">引用页全文</h3>
+          <div id="cited-pages"></div>
+        </section>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
