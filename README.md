@@ -47,6 +47,14 @@ flowchart TD
 | `scripts/verify_answer.py` | 四条问答路径真实 HTTP 验收 |
 | `eval/` | 44 例评测集与 5 组指标报告 |
 
+新增 HTTP 接口（旧接口不变）：
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/health` | Qdrant / Ollama / DeepSeek 依赖状态 |
+| POST | `/v2/search` | 混合检索（BM25 + dense + RRF + 重排），返回片段与分数 |
+| POST | `/v2/answer` | 混合检索 + DeepSeek/Ollama 问答，返回 `answer`、`citations`、`model_used`、`fallback_used` |
+
 ### 快速开始（原生）
 
 ```powershell
@@ -92,15 +100,15 @@ docker compose up --build
 | dense（Qdrant） | 1.000 | 1.000 | 0.986 | 0.987 |
 | bm25（jieba） | 0.171 | 0.171 | 0.171 | 0.171 |
 | hybrid（RRF） | 1.000 | 1.000 | 0.986 | 0.989 |
-| hybrid+rerank（1.5B） | 1.000 | 1.000 | 0.912 | 0.936 |
+| hybrid+rerank（1.5B） | 1.000 | 1.000 | 0.933 | 0.952 |
 
-答案指标：citation precision 0.689、recall 0.957、exact-match 0.429、answer term pass 0.829、abstention accuracy 0.667、P95 延迟 1.042 s。
+答案指标：citation precision 0.938、recall 0.943、exact-match 0.857、answer term pass 0.829、abstention accuracy 0.667、P95 延迟 1.34 s。
 
 ### 限制与成本
 
 - 本机网络较慢，bge-m3（约 1.1 GB）尚未拉取；评测用 `qwen3-embedding:0.6b` 代替，换成 bge-m3 后需要重新 reindex。
-- 重排目前接 1.5B 本地模型，MRR 反而低于纯 hybrid；配置 DeepSeek 后可用 `--answers` 重跑对比。
-- 引用精度与弃答仍有提升空间（exact-match 0.429、abstention 0.667）。
+- 重排目前接 1.5B 本地模型，MRR（0.933）仍低于纯 hybrid（0.986）；配置 DeepSeek 后可用 `--answers` 重跑对比。
+- 引用数字核对把 citation exact-match 提到 0.857；剩余弱项是弃答准确率 0.667。
 - DeepSeek 只用于主问答/重排，费用低；Qdrant 与 Ollama 本地免费。密钥只从环境变量读取，`.env` 已在 `.gitignore`。
 
 ## 本机启动

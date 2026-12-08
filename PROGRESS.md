@@ -136,17 +136,17 @@
 | dense（Qdrant） | 1.000 | 1.000 | 0.986 | 0.987 |
 | bm25（jieba） | 0.171 | 0.171 | 0.171 | 0.171 |
 | hybrid（RRF） | 1.000 | 1.000 | 0.986 | 0.989 |
-| hybrid+rerank（1.5B） | 1.000 | 1.000 | 0.912 | 0.936 |
+| hybrid+rerank（1.5B） | 1.000 | 1.000 | 0.933 | 0.952 |
 
-- 答案指标：citation precision 0.689、recall 0.957、exact-match 0.429、answer term pass 0.829、abstention accuracy 0.667、错误数 0、P95 延迟 1.042 秒、平均 0.95 秒。
+- 答案指标（引用数字核对生效后）：citation precision 0.938、recall 0.943、exact-match 0.857、answer term pass 0.829、abstention accuracy 0.667、错误数 0、P95 延迟 1.34 秒、平均 1.057 秒。
 - 嵌入 `qwen3-embedding:0.6b`（bge-m3 未拉取），重排与作答用本机 `qwen2.5:1.5b`。
 
 ### 发现
 
 - 本评测集的文档都很短，dense/hybrid 的 Recall 都是 1.0，区分度主要看 MRR/nDCG。
 - BM25 只有 0.171：多数用例的中文问句与原文用词不同，纯词面匹配覆盖有限。
-- 1.5B 本地重排把 MRR 从 0.986 拉到 0.912，说明小模型重排不可靠；配置 DeepSeek 后应重跑。
-- citation exact-match 0.429、abstention 0.667 偏低，是之后的重点优化项。
+- 1.5B 本地重排把 MRR 从 0.986 拉到 0.933，小模型重排仍不可靠；配置 DeepSeek 后应重跑。
+- 引用数字核对把 citation exact-match 从 0.429 提到 0.857；剩余弱项是弃答准确率 0.667。
 
 ## Stage 4 部署与文档（2026-12-08）
 
@@ -168,6 +168,7 @@
 - 验证：
   - 全套 **59 项**测试通过（旧 36 + 检索 14 + 问答 9）。
   - 真实库（`workspace_files/tmp/rag-demo.sqlite3` + Qdrant）调用 `/v2/search` 与 `/v2/answer` 均返回 200；`/v2/answer` 返回 `model_used`、`fallback_used`、`sources`。
+  - 重跑评测后：citation precision 0.689→0.938、exact-match 0.429→0.857。
   - 观察：本机 1.5B 作答的引用页仍会波动（同一问题有时只引错误页），数字核对只在「至少有一页对得上」时删除，属保守设计。
 
 ## 交付状态快照（2026-12-07 19:45）
