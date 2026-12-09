@@ -57,6 +57,12 @@ flowchart TD
 
 工作台「检索设置」里新增「升级检索」开关：勾选后问题改走 `/v2/answer`（检索全部文档），状态栏会显示所用模型与是否降级；不勾选时完全保持旧行为。
 
+### 界面截图
+
+![SmartDocs 工作台](docs/screenshot-workbench.png)
+
+左侧是文档库（含「全部文档」跨文档检索），右侧是提问区；展开「检索设置」可以看到「升级检索」开关。
+
 ### 快速开始（原生）
 
 ```powershell
@@ -92,9 +98,9 @@ docker compose up --build
 - `qdrant` 与 `app` 两个服务；Ollama 在宿主机（`host.docker.internal:11434`），Linux 用 `host-gateway`。
 - 本机没有 Docker / WSL / Podman，因此 `Dockerfile` 与 `docker-compose.yml` 未实际构建验证，需要在有 Docker 的机器上跑一次。
 
-### 评测指标（2026-12-08，44 例）
+### 评测指标（2026-12-09，44 例）
 
-完整报告见 `eval/reports/report-20261208.md`。嵌入用 `bge-m3`（1024 维），重排与作答用本机 `qwen2.5:1.5b`。
+完整报告见 `eval/reports/report-20261209.md`。嵌入用 `bge-m3`（1024 维），重排与作答用本机 `qwen2.5:1.5b`。
 
 | 模式 | Recall@5 | Recall@10 | MRR | nDCG@5 |
 | --- | ---: | ---: | ---: | ---: |
@@ -104,15 +110,30 @@ docker compose up --build
 | hybrid（RRF） | 1.000 | 1.000 | 0.971 | 0.979 |
 | hybrid+rerank（1.5B） | 1.000 | 1.000 | 0.933 | 0.952 |
 
-答案指标：citation precision 0.919、recall 0.943、exact-match 0.829、answer term pass 0.800、abstention accuracy 0.778、P95 延迟 1.015 s（这里只统计答案生成，不含检索与重排）。
+按语言（hybrid 模式）：
+
+| 语言 | 用例 | Recall@5 | Recall@10 | MRR | nDCG@5 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| en | 7 | 1.000 | 1.000 | 1.000 | 1.000 |
+| zh | 28 | 1.000 | 1.000 | 0.964 | 0.974 |
+
+答案指标：citation precision 0.948、recall 0.971、exact-match 0.857、answer term pass 0.829、abstention accuracy 0.778、P95 延迟 1.03 s（只统计答案生成）。英文 7 例的答案指标均为 1.000；中文 28 例 precision 0.935、exact 0.821。
 
 ### 限制与成本
 
 - `bge-m3` 已拉取（约 1.2 GB，1024 维），嵌入已切到 bge-m3；换嵌入模型后必须重新 reindex，旧向量不能混用。
 - 在本评测集上 bge-m3 的 dense/hybrid MRR（0.971）略低于 `qwen3-embedding:0.6b`（0.986），差异来自小样本；重排接 1.5B 后 MRR 降到 0.898，配置 DeepSeek 后应用 `--answers` 重跑对比。
-- 引用数字核对 + 价格/送达守卫 + 引用修复把 citation exact-match 提到 0.829、弃答准确率 0.778；剩余 2 个不可回答用例（主板/加急报价）仍会被 1.5B 误答，且 1.5B 作答本身有波动。
+- 引用数字核对 + 价格/送达守卫 + 引用修复把 citation exact-match 提到 0.857、弃答准确率 0.778；剩余 2 个不可回答用例（主板/加急报价）仍会被 1.5B 误答，且 1.5B 作答本身有波动。
 - 延迟（本机、4 片段）：`/v2/search` 关闭重排约 **0.06 s**、开启 LLM 重排约 **1.8 s**；作答约 **0.9 s**。旧接口未改动，速度不变。
 - 慢的主因不是检索，而是默认开启的 LLM 重排；想更快可设 `SMARTDOCS_RERANK_MODE=none`。
+
+### 评测说明
+
+- 评测集：`eval/dataset.json`，44 例（35 可回答、9 不可回答；36 中文、8 英文），由 `eval/build_dataset.py` 生成。
+- 覆盖：旧版 25 例 + 多文档、跨语言、不可回答、干扰页、表格、双栏版面。
+- 一键重跑：`python eval/evaluate_rag.py --answers`，报告写到 `eval/reports/report-YYYYMMDD.{md,json}`。
+- 指标含义：Recall@k 看前 k 条是否覆盖应引用的页；MRR 看第一条正确结果的位置；nDCG@5 兼顾位置和数量；citation 指标只统计可回答用例，abstention 只统计不可回答用例。
+- `eval/reports/report-20261209.md` 里还有「按语言」和逐用例明细；`test_eval_dataset.py` 会校验评测集 id 唯一、页码不越界、字段一致。
 - DeepSeek 只用于主问答/重排，费用低；Qdrant 与 Ollama 本地免费。密钥只从环境变量读取，`.env` 已在 `.gitignore`。
 
 ## 本机启动

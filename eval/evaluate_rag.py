@@ -395,6 +395,28 @@ def to_markdown(report):
         )
     lines.append("")
 
+    if report.get("retrieval_by_language"):
+        lines.append("### 按语言（hybrid 模式）")
+        lines.append("")
+        lines.append("| 语言 | 用例 | Recall@5 | Recall@10 | MRR | nDCG@5 |")
+        lines.append("| --- | ---: | ---: | ---: | ---: | ---: |")
+        for language, modes in report["retrieval_by_language"].items():
+            hybrid = modes.get("hybrid") or {}
+            if not hybrid or hybrid.get("cases", 0) == 0:
+                lines.append(f"| {language} | 0 | - | - | - | - |")
+                continue
+            lines.append(
+                "| {language} | {cases} | {r5:.3f} | {r10:.3f} | {mrr:.3f} | {ndcg:.3f} |".format(
+                    language=language,
+                    cases=hybrid["cases"],
+                    r5=hybrid["recall@5"],
+                    r10=hybrid["recall@10"],
+                    mrr=hybrid["mrr"],
+                    ndcg=hybrid["ndcg@5"],
+                )
+            )
+        lines.append("")
+
     if report.get("answers"):
         answers = report["answers"]
         lines.append("## 答案指标")
@@ -411,6 +433,28 @@ def to_markdown(report):
         if "latency_p95_s" in answers:
             lines.append(f"| P95 延迟 | {answers['latency_p95_s']} s |")
             lines.append(f"| 平均延迟 | {answers['latency_mean_s']} s |")
+        lines.append("")
+
+    if report.get("answers_by_language"):
+        lines.append("### 答案指标（按语言）")
+        lines.append("")
+        lines.append(
+            "| 语言 | 可回答 | precision | recall | exact | term pass | abstention |"
+        )
+        lines.append("| --- | ---: | ---: | ---: | ---: | ---: | ---: |")
+        for language, entry in report["answers_by_language"].items():
+            lines.append(
+                "| {language} | {answerable} | {precision:.3f} | {recall:.3f} | "
+                "{exact:.3f} | {term:.3f} | {abstain:.3f} |".format(
+                    language=language,
+                    answerable=entry["answerable_cases"],
+                    precision=entry["citation_precision"],
+                    recall=entry["citation_recall"],
+                    exact=entry["citation_exact_match"],
+                    term=entry["answer_term_pass"],
+                    abstain=entry["abstention_accuracy"],
+                )
+            )
         lines.append("")
 
     lines.append("## 说明")
@@ -458,12 +502,26 @@ async def main():
         print(f"  [{position}/{len(cases)}] {case['id']}")
 
     retrieval = aggregate(rows)
+    retrieval_by_language = {}
+    for language in sorted({case["language"] for case in cases}):
+        indices = [index for index, case in enumerate(cases) if case["language"] == language]
+        retrieval_by_language[language] = aggregate([rows[index] for index in indices])
 
     answers = None
+    answers_by_language = None
     if args.answers:
         print("计算答案指标……")
         answer_rows, latencies = await evaluate_answers(cases, retrieved, settings)
         answers = answer_summary(answer_rows, latencies)
+        language_of = {case["id"]: case["language"] for case in cases}
+        answers_by_language = {}
+        for language in sorted(set(language_of.values())):
+            subset = [
+                row for row in answer_rows if language_of.get(row["id"]) == language
+            ]
+            answers_by_language[language] = answer_summary(
+                subset, [row["latency_s"] for row in subset]
+            )
 
     report = {
         "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -473,8 +531,10 @@ async def main():
         "answer_model": settings.deepseek_model if settings.deepseek_api_key else settings.ollama_chat_model,
         "rerank_mode": "llm" if not args.skip_rerank else "none",
         "retrieval": retrieval,
+        "retrieval_by_language": retrieval_by_language,
         "per_case": rows,
         "answers": answers,
+        "answers_by_language": answers_by_language,
     }
 
     REPORTS.mkdir(parents=True, exist_ok=True)

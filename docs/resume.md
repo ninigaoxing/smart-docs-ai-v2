@@ -14,8 +14,8 @@
 ## 量化指标（2026-12-08，44 例评测集）
 
 - 检索：hybrid Recall@5 1.000、MRR 0.971、nDCG@5 0.979；旧版字符二元组基线 Recall@5 0.829、MRR 0.814。
-- 答案：citation recall 0.943、precision 0.919、exact-match 0.829、answer term pass 0.800、abstention 0.778。
-- 性能：问答 P95 1.015 秒、平均 0.864 秒（本机 1.5B 模型 + 本地检索）。
+- 答案：citation recall 0.971、precision 0.948、exact-match 0.857、answer term pass 0.829、abstention 0.778。
+- 性能：问答 P95 1.03 秒、平均 0.861 秒（本机 1.5B 模型 + 本地检索）。
 - 测试：63 项自动化测试全部通过；幂等 reindex 重复执行后点位数不变。
 
 ## 技术栈
@@ -30,4 +30,4 @@ Python 3.13、FastAPI、Qdrant、BM25（jieba / rank_bm25）、Ollama、DeepSeek
 4. 引用校验：JSON Schema 枚举 + 数字核对 + 价格/送达证据守卫。
 5. 评测驱动：Recall / MRR / nDCG + citation / abstention，五组模式对比。
 
-> 说明：指标来自本机评测报告 `eval/reports/report-20261208.md`；bge-m3 尚未拉取时用 `qwen3-embedding:0.6b` 代替，换模型后需要重新 reindex 并重跑评测。
+> 说明：指标来自本机评测报告 `eval/reports/report-20261209.md`（嵌入 bge-m3）；换嵌入模型后需要重新 reindex 并重跑评测。

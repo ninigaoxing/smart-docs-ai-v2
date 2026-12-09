@@ -4,6 +4,7 @@
 *.cmd text eol=crlf
 *.bat text eol=crlf
 
-# PDF 和模型文件按二进制处理，不做换行转换
+# PDF、模型和截图按二进制处理，不做换行转换
 *.pdf binary
 *.gguf binary
+*.png binary
