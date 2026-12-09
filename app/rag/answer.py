@@ -75,6 +75,10 @@ def build_messages(question, sources, *, multi_document=False):
         },
         ensure_ascii=False,
     )
+    # 小模型偶尔忽略系统提示；把语言要求在用户消息末尾再说一次。
+    instruction = language_instruction(question)
+    if instruction:
+        user = f"{user}\n\n{instruction}"
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 

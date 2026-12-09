@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09 11:10:53",
+  "generated_at": "2026-12-09 15:45:04",
   "case_count": 44,
   "answerable_count": 35,
   "embedding_model": "bge-m3",
@@ -38,8 +38,8 @@
       "cases": 35,
       "recall@5": 1.0,
       "recall@10": 1.0,
-      "mrr": 0.9333333333333332,
-      "ndcg@5": 0.9521244616339638
+      "mrr": 0.9119047619047619,
+      "ndcg@5": 0.9358580775789177
     }
   },
   "retrieval_by_language": {
@@ -113,8 +113,8 @@
         "cases": 28,
         "recall@5": 1.0,
         "recall@10": 1.0,
-        "mrr": 0.9345238095238095,
-        "ndcg@5": 0.9533366572720453
+        "mrr": 0.9077380952380952,
+        "ndcg@5": 0.933003677203238
       }
     }
   },
@@ -964,8 +964,8 @@
       "hybrid_rerank": {
         "recall@5": 1.0,
         "recall@10": 1.0,
-        "mrr": 1.0,
-        "ndcg@5": 1.0
+        "mrr": 0.25,
+        "ndcg@5": 0.43067655807339306
       }
     },
     {
@@ -1306,14 +1306,14 @@
   "answers": {
     "answerable_cases": 35,
     "unanswerable_cases": 9,
-    "citation_precision": 0.9476190476190476,
+    "citation_precision": 0.9666666666666668,
     "citation_recall": 0.9714285714285714,
-    "citation_exact_match": 0.8571428571428571,
-    "answer_term_pass": 0.8285714285714286,
-    "abstention_accuracy": 0.7777777777777778,
+    "citation_exact_match": 0.8857142857142857,
+    "answer_term_pass": 0.8571428571428571,
+    "abstention_accuracy": 0.6666666666666666,
     "errors": 0,
-    "latency_p95_s": 1.03,
-    "latency_mean_s": 0.861
+    "latency_p95_s": 1.04,
+    "latency_mean_s": 0.869
   },
   "answers_by_language": {
     "en": {
@@ -1325,20 +1325,20 @@
       "answer_term_pass": 1.0,
       "abstention_accuracy": 1.0,
       "errors": 0,
-      "latency_p95_s": 0.962,
-      "latency_mean_s": 0.933
+      "latency_p95_s": 0.959,
+      "latency_mean_s": 0.924
     },
     "zh": {
       "answerable_cases": 28,
       "unanswerable_cases": 8,
-      "citation_precision": 0.9345238095238095,
+      "citation_precision": 0.9583333333333333,
       "citation_recall": 0.9642857142857143,
-      "citation_exact_match": 0.8214285714285714,
-      "answer_term_pass": 0.7857142857142857,
-      "abstention_accuracy": 0.75,
+      "citation_exact_match": 0.8571428571428571,
+      "answer_term_pass": 0.8214285714285714,
+      "abstention_accuracy": 0.625,
       "errors": 0,
-      "latency_p95_s": 1.058,
-      "latency_mean_s": 0.846
+      "latency_p95_s": 1.053,
+      "latency_mean_s": 0.856
     }
   }
 }

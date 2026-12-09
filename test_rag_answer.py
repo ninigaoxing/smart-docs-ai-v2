@@ -206,6 +206,13 @@ class AnswerTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(result["citations"], [2])
 
+    def test_chinese_question_adds_language_instruction(self):
+        from app.rag.answer import build_messages
+
+        messages = build_messages("退货期限是多少", [{"page": 2, "text": "七天内"}])
+        self.assertIn("Chinese", messages[0]["content"])
+        self.assertIn("Chinese", messages[1]["content"])
+
     def test_response_format_limits_citations(self):
         schema = build_response_format([1, 2])
         items = schema["json_schema"]["schema"]["properties"]["citations"]["items"]
