@@ -188,6 +188,9 @@ ollama pull qwen3-embedding:0.6b
 | 12 | 删除所选文档并确认 | 提示「已删除。」，自动选中筛选结果里的第一份；库空时清除选择 |
 | 13 | 开发者工具切到 390 px 宽 | 页面没有横向滚动条 |
 | 14 | 选中列表顶部的「全部文档」，问 `How long do refunds take?` | 上方显示「全部文档（2 份）」，回答 14 days，引用显示 `demo.pdf · 第 2 页` |
+| 15 | 展开「检索设置」，勾选「升级检索」，问「退货期限是多少？」 | 回答「7天内寄回」，引用 `smartdocs-semantic-demo.pdf · 第 2 页`，状态栏显示所用模型；取消勾选后回到旧检索 |
+
+第 15 项需要先启动 Qdrant（`scripts\start_qdrant.cmd`）并用 bge-m3 跑过 `python scripts\reindex.py`；否则 `/v2` 会退化为 BM25-only。
 
 剪贴板受限或窗口过窄时，第 9、13 项可以跳过，跳过哪些在记录里注明即可。
 
@@ -385,6 +388,14 @@ Ollama 服务启动后，可在项目根目录运行回归测试。HTTPX 的 ASG
 ```powershell
 .\.venv\Scripts\python.exe -B -m unittest -v test_document_qa
 ```
+
+升级后的检索、问答和评测集另有测试，连同 `test_document_qa` 共 **71 项**：
+
+```powershell
+.\.venv\Scripts\python.exe -B -X utf8 -m unittest test_document_qa test_rag_retrieval test_rag_answer test_eval_dataset
+```
+
+`test_rag_retrieval` 用 Qdrant `:memory:` 与确定性向量，`test_rag_answer` 用假 HTTP 客户端，两者都不依赖 Qdrant 服务端或 Ollama。
 
 测试的临时数据库默认放在 `workspace_files/tmp/`。如果这个目录没有写权限，可以先设置 `$env:SMARTDOCS_TEST_TMP` 指向一个可写目录，再运行测试；测试结束后该目录下的临时库会自动清理。
 
