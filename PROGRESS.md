@@ -217,7 +217,7 @@
 - `web/workspace.js`：勾选后问题改走 `POST /v2/answer`（BM25 + Qdrant + RRF + 重排，检索全部文档），复用 `renderAnswer` 展示回答、引用、检索片段和引用页全文；状态栏显示 `model_used` 与是否降级。
 - 未勾选时完全保持旧行为；勾选时关键词与检索模式输入框禁用（v2 不使用它们）。
 - `test_workbench_element_ids_and_assets_exist` 通过（新 id 与静态资源一致）。
-- **浏览器人工点选待验证**。
+- 第 15 项人工验收（2026-12-09）：勾选「升级检索」后问「退货期限是多少？」，回答「退货期限是7天」，引用只有 `smartdocs-semantic-demo.pdf · 第 2 页`；检索片段与引用页全文正常，状态栏显示 `模型 qwen2.5:1.5b`。
 
 ### 文档与评测完善（2026-12-09）
 

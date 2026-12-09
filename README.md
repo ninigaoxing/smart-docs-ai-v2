@@ -190,7 +190,7 @@ ollama pull qwen3-embedding:0.6b
 | 14 | 选中列表顶部的「全部文档」，问 `How long do refunds take?` | 上方显示「全部文档（2 份）」，回答 14 days，引用显示 `demo.pdf · 第 2 页` |
 | 15 | 展开「检索设置」，勾选「升级检索」，问「退货期限是多少？」 | 回答「7天内寄回」，引用 `smartdocs-semantic-demo.pdf · 第 2 页`，状态栏显示所用模型；取消勾选后回到旧检索 |
 
-第 15 项需要先启动 Qdrant（`scripts\start_qdrant.cmd`）并用 bge-m3 跑过 `python scripts\reindex.py`；否则 `/v2` 会退化为 BM25-only。
+第 15 项需要先启动 Qdrant（`scripts\start_qdrant.cmd`）并用 bge-m3 跑过 `python scripts\reindex.py`；否则 `/v2` 会退化为 BM25-only。该项已于 2026-12-09 人工验证通过：勾选「升级检索」后问「退货期限是多少？」，回答「退货期限是7天」，引用只有 `smartdocs-semantic-demo.pdf · 第 2 页`。
 
 剪贴板受限或窗口过窄时，第 9、13 项可以跳过，跳过哪些在记录里注明即可。
 
