@@ -184,6 +184,16 @@ class AnswerTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(set(result["citations"]), {"d1p1", "d2p1"})
 
+    def test_index_page_is_not_cited_as_support(self):
+        from app.rag.citation import drop_citations_without_answer_numbers
+
+        sources = [
+            {"page": 1, "text": "退货期限只是索引标题。"},
+            {"page": 2, "text": "商品可在签收后七天内寄回。"},
+        ]
+        kept = drop_citations_without_answer_numbers("退货期限是 7 天", [1, 2], sources)
+        self.assertEqual(kept, [2])
+
     def test_citation_is_repaired_when_model_cites_wrong_page(self):
         from app.rag.citation import drop_citations_without_answer_numbers
 

@@ -34,6 +34,14 @@ ENGLISH_NUMBER_UNIT = re.compile(
     r"\b(" + "|".join(ENGLISH_NUMBER_WORDS) + r")\b\s+(?:business\s+)?(day|week|month|year)s?\b",
     re.IGNORECASE,
 )
+# 短且带这些字样的页通常是索引/目录干扰页，不作为依据引用。
+INDEX_MARKERS = re.compile(r"索引|目录|标题|总览|提要")
+INDEX_PAGE_MAX_LEN = 40
+
+
+def is_index_page(text):
+    text = (text or "").strip()
+    return len(text) <= INDEX_PAGE_MAX_LEN and bool(INDEX_MARKERS.search(text))
 
 
 def english_number_days(match):
@@ -125,6 +133,8 @@ def drop_citations_without_answer_numbers(answer, citations, sources):
         if page_numbers.get(page):
             if page in matched:
                 kept.append(page)
-        elif shares_content(content, page_texts.get(page, "")):
+        elif shares_content(content, page_texts.get(page, "")) and not is_index_page(
+            page_texts.get(page, "")
+        ):
             kept.append(page)
     return kept

@@ -138,9 +138,10 @@
 | hybrid（RRF） | 1.000 | 1.000 | 0.971 | 0.979 |
 | hybrid+rerank（1.5B） | 1.000 | 1.000 | 0.933 | 0.952 |
 
-- 答案指标（引用数字核对 + 价格/送达守卫 + 引用修复，2026-12-09 复跑）：citation precision 0.967、recall 0.971、exact-match 0.886、answer term pass 0.857、abstention accuracy 0.667、错误数 0、P95 延迟 1.04 秒、平均 0.869 秒。
-- 按语言（hybrid）：en 7 例 Recall@5 1.000 / MRR 1.000；zh 28 例 Recall@5 1.000 / MRR 0.964。答案指标 en 全 1.000，zh precision 0.958 / exact 0.857。
+- 答案指标（引用数字核对 + 价格/送达守卫 + 引用修复 + 索引页过滤，2026-12-09 复跑）：citation precision 1.000、recall 0.971、exact-match 0.943、answer term pass 0.857、abstention accuracy 0.667、错误数 0、P95 延迟 1.025 秒、平均 0.863 秒。
+- 按语言（hybrid）：en 7 例 Recall@5 1.000 / MRR 1.000；zh 28 例 Recall@5 1.000 / MRR 0.964。答案指标 en 全 1.000，zh precision 1.000 / exact 0.929。
 - 中文回答语言：1.5B 偶尔用英文回答中文问题；在用户消息末尾重复语言要求后，`/v2/answer` 连续 3 次都返回中文「七天内寄回」。
+- 索引页过滤：工具体验时发现「7 天」的回答多引了「退货期限只是索引标题」页；`citation.is_index_page` 会把短且带「索引/目录/标题/总览/提要」字样的页排除，复核后引用只剩第 2 页。
 - 新增 `test_eval_dataset.py`（6 项）：校验评测集 40–50 例、id 唯一、页码不越界、可/不可回答字段一致。
 - 嵌入 `bge-m3`（1024 维），重排与作答用本机 `qwen2.5:1.5b`。
 
