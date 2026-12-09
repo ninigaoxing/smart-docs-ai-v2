@@ -221,7 +221,9 @@
 
 - `eval/evaluate_rag.py` 报告新增「按语言」的检索与答案明细：en 7 例 Recall@5 1.000 / MRR 1.000；zh 28 例 Recall@5 1.000 / MRR 0.964；答案 en 全 1.000，zh precision 0.935 / exact 0.821。
 - 最新报告 `eval/reports/report-20261209.md`：citation precision 0.948、recall 0.971、exact 0.857、term 0.829、abstention 0.778、P95 1.03 秒。
-- 新增 `test_eval_dataset.py`（6 项）：校验评测集 40–50 例、id 唯一、页码不越界、可/不可回答字段一致。全套测试 **71 项**。
+- 新增 `test_eval_dataset.py`（6 项）：校验评测集 40–50 例、id 唯一、页码不越界、可/不可回答字段一致。
+- 新增 `test_docker_config.py`（6 项）：静态校验 Dockerfile / compose / .dockerignore 的文件结构、端口、服务依赖与卷。全套测试 **77 项**。
+- 本机没有 Docker 且没有其它机器，Docker 运行时验证仍无法在本机完成。
 - 新增 `docs/screenshot-workbench.png`（Edge 无头截图），README 引用。
 - README 人工验收表新增第 15 项（升级检索开关），测试说明更新为 4 套、71 项。
 

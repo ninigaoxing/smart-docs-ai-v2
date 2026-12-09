@@ -96,7 +96,7 @@ docker compose up --build
 ```
 
 - `qdrant` 与 `app` 两个服务；Ollama 在宿主机（`host.docker.internal:11434`），Linux 用 `host-gateway`。
-- 本机没有 Docker / WSL / Podman，因此 `Dockerfile` 与 `docker-compose.yml` 未实际构建验证，需要在有 Docker 的机器上跑一次。
+- 本机没有 Docker / WSL / Podman，也没有其它机器，因此 `Dockerfile` 与 `docker-compose.yml` 未实际构建验证；已加 `test_docker_config.py` 6 项静态校验（文件结构、端口、服务依赖、卷），防止配置漂移，运行时验证仍需在有 Docker 的环境完成。
 
 ### 评测指标（2026-12-09，44 例）
 
@@ -389,13 +389,13 @@ Ollama 服务启动后，可在项目根目录运行回归测试。HTTPX 的 ASG
 .\.venv\Scripts\python.exe -B -m unittest -v test_document_qa
 ```
 
-升级后的检索、问答和评测集另有测试，连同 `test_document_qa` 共 **71 项**：
+升级后的检索、问答和评测集另有测试，连同 `test_document_qa` 共 **77 项**：
 
 ```powershell
-.\.venv\Scripts\python.exe -B -X utf8 -m unittest test_document_qa test_rag_retrieval test_rag_answer test_eval_dataset
+.\.venv\Scripts\python.exe -B -X utf8 -m unittest test_document_qa test_rag_retrieval test_rag_answer test_eval_dataset test_docker_config
 ```
 
-`test_rag_retrieval` 用 Qdrant `:memory:` 与确定性向量，`test_rag_answer` 用假 HTTP 客户端，两者都不依赖 Qdrant 服务端或 Ollama。
+`test_rag_retrieval` 用 Qdrant `:memory:` 与确定性向量，`test_rag_answer` 用假 HTTP 客户端，两者都不依赖 Qdrant 服务端或 Ollama；`test_docker_config` 只做 Docker 文件的静态校验。
 
 测试的临时数据库默认放在 `workspace_files/tmp/`。如果这个目录没有写权限，可以先设置 `$env:SMARTDOCS_TEST_TMP` 指向一个可写目录，再运行测试；测试结束后该目录下的临时库会自动清理。
 
